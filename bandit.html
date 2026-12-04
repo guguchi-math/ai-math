@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밴딧 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game for high-school class
+   IDEA a row of three arcade capsule machines; you pull, a ball drops, the scoreboard updates
+   PICTURE the three machines themselves, large and tappable, with the dropped ball in each tray
+   COLOUR white ground, ink navy; machine colours blue / orange / green; red for 0, green for 1
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT laptop: machines across the top, rates + log side by side below; phone: machines in a row, then rates, then log */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--panel:light-dark(#f3f6fb,#18223a);--line:light-dark(#d6dde8,#2c3a58);--ink:light-dark(#14213d,#e9eef8);--mute:light-dark(#5b6880,#a3b0c8);--a:#2f6fe4;--b:#f08c1a;--c:#22a06b;--win:#1f9d55;--lose:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.top h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0}
+.top p{margin:4px 0 0;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs[hidden]{display:none}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
+.tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.score{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--panel);border-radius:14px;padding:8px 16px;display:flex;align-items:baseline;gap:8px}
+.chip b{font-family:Jua,sans-serif;font-weight:400;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.chip span{color:var(--mute);font-size:14px}
+</style>
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>강화학습 밴딧 게임</h1>
+        <p>어느 기계가 잘 나오는지 아무도 알려 주지 않아요. 직접 뽑고, 보상만 보고 찾아내세요.</p>
+      </div>
+      <nav class="tabs" id="nav" aria-label="화면 고르기" hidden>
+        <a href="#teacher" id="tab-game" class="on">게임 · 설정</a>
+        <a href="#class" id="tab-class">반 전체 합치기</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main id="view-game">
+<style>
+.status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.steps{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.steps span{padding:6px 12px;border-radius:999px;background:var(--panel);color:var(--mute);transition:background .2s,color .2s}
+.steps span.on{background:var(--ink);color:var(--bg)}
+.machines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,24px);margin-top:16px}
+.mach{border:0;background:var(--panel);border-radius:22px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s}
+.mach:hover{transform:translateY(-2px)}
+.mach:active{transform:translateY(1px)}
+.mach[disabled]{cursor:not-allowed;opacity:.55;transform:none}
+.mach svg{width:100%;max-width:210px;height:auto;display:block}
+.mach .nm{font-family:Jua,sans-serif;font-size:22px;line-height:1}
+.mach .sub{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.mach.pull svg{animation:shake .45s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+.msg{margin:14px 0 0;min-height:28px;font-weight:600}
+.msg .w{color:var(--win)}.msg .l{color:var(--lose)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <div class="status">
+      <div class="score">
+        <div class="chip"><b id="s-round">0</b><span id="s-round-of">/ 16 회차</span></div>
+        <div class="chip"><b id="s-cum">0</b><span>누적 보상</span></div>
+      </div>
+      <div class="steps" aria-label="강화학습 순환">
+        <span id="st1" class="on">① 행동 선택</span><span id="st2">② 보상 관찰</span><span id="st3">③ 보상률 갱신</span><span id="st4">④ 다음 선택에 반영</span>
+      </div>
+    </div>
+    <div class="machines" id="machines"></div>
+    <p class="msg" id="msg" aria-live="polite">기계를 하나 눌러 첫 회차를 시작하세요.</p>
+  </div>
+</section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:20px;padding:18px clamp(14px,2vw,22px)}
+.card h2{font-size:24px;margin:0 0 4px;line-height:1.1}
+.card .hint{margin:0 0 12px;color:var(--mute);font-size:14px}
+.bar{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
+.bar .lb{font-family:Jua,sans-serif;font-size:22px}
+.trk{position:relative;height:26px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:visible}
+.fl{position:absolute;inset:0 auto 0 0;border-radius:7px;transition:width .35s}
+.tp{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--lose);border-radius:2px}
+.vv{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:7.5em;text-align:right}
+.formula{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px}
+.end{margin-top:14px;padding:14px;border-radius:14px;border:2px dashed var(--line)}
+.end[hidden]{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.logbox{max-height:420px;overflow:auto;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--bg);font-weight:600;color:var(--mute)}
+td.r1{color:var(--win);font-weight:800}td.r0{color:var(--lose);font-weight:800}
+.ex{color:var(--a);font-weight:600}.ut{color:var(--c);font-weight:600}
+.empty{color:var(--mute);padding:18px}
+details{margin-top:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.set{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:6px 0 4px}
+.set label{display:flex;align-items:center;gap:8px;font-size:15px}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:22px;height:22px}
+.tbox{margin-top:16px;padding:14px;border-radius:14px;background:var(--bg);border:2px solid var(--ink)}
+.tbox[hidden]{display:none}
+.linkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.linkrow code{font-size:16px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--panel)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap grid2">
+    <div class="card">
+      <h2>보상률 (상대도수)</h2>
+      <p class="hint">보상률 = 보상이 1인 횟수 ÷ 그 기계를 고른 횟수. 막대가 길수록 지금까지 잘 나온 기계예요.</p>
+      <div id="bars"></div>
+      <p class="formula">시도가 늘어날수록 보상률은 숨은 확률에 가까워져요. 탐험(여러 기계 시도)과 활용(좋아 보이는 기계 반복)의 균형이 전략이에요.</p>
+      <div class="end" id="end" hidden>
+        <strong class="disp" style="font-size:22px">게임 끝!</strong>
+        <p id="end-txt" style="margin:6px 0 0"></p>
+      </div>
+      <div class="btns">
+        <button class="btn pri" id="reveal" disabled>숨은 확률 공개 (16회 끝나면)</button>
+        <button class="btn" id="undo" disabled>한 회차 되돌리기</button>
+        <button class="btn" id="reset">처음부터 다시</button>
+      </div>
+      <div class="tbox" id="tset" hidden>
+        <strong class="disp" style="font-size:20px">선생님 설정</strong>
+        <div class="set">
+          <label for="rounds">회차 수
+            <select id="rounds"><option value="10">10회</option><option value="16" selected>16회 (학습지)</option><option value="30">30회</option></select>
+          </label>
+          <label for="shuffle"><input type="checkbox" id="shuffle"> 기계마다 확률 섞기 (옆 친구와 정보 공유 방지)</label>
+        </div>
+        <p class="hint" style="margin:4px 0 8px">학생 화면에는 이 설정이 보이지 않아요. 아래 꼬리말을 공유 링크 맨 뒤에 붙여서 학생들에게 주세요.</p>
+        <div class="linkrow"><code id="suffix">#play-16</code><button class="btn" id="copy">꼬리말 복사</button><a class="btn" id="try" href="#play-16">학생 화면 미리 보기</a></div>
+        <p class="hint" id="copied" aria-live="polite" style="margin:6px 0 0"></p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>기록표</h2>
+      <p class="hint">학습지 기록표에 그대로 옮겨 적으세요. 구분은 그때까지의 보상률로 자동 판정해요.</p>
+      <div class="logbox"><table><thead><tr><th>회차</th><th>선택</th><th>보상</th><th>누적</th><th>구분</th></tr></thead><tbody id="log"></tbody></table></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<main id="view-class" hidden>
+<style>
+.ctable input{width:3.3em;font:inherit;font-size:16px;min-height:40px;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.ctable td,.ctable th{padding:6px 6px}
+.ctable tfoot td{font-weight:800}
+.scroll{overflow-x:auto}
+.cgrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <div class="wrap grid2 cgrid">
+    <div class="card">
+      <h2>모둠별 기록 입력</h2>
+      <p class="hint">각 모둠이 기계마다 고른 횟수(시도)와 보상 1 횟수를 입력하세요. 칠판 대신 화면에 띄워 함께 채워요.</p>
+      <div class="scroll"><table class="ctable"><thead><tr><th>모둠</th><th>A 시도</th><th>A 보상</th><th>B 시도</th><th>B 보상</th><th>C 시도</th><th>C 보상</th></tr></thead><tbody id="cbody"></tbody><tfoot><tr id="cfoot"></tr></tfoot></table></div>
+      <div class="btns"><button class="btn" id="addg">모둠 추가</button><button class="btn" id="sample">예시 값 넣기</button><button class="btn" id="clearc">모두 지우기</button></div>
+    </div>
+    <div class="card">
+      <h2 id="c-title">반 전체 보상률</h2>
+      <p class="hint">모둠마다 들쑥날쑥하던 보상률이, 시도를 모두 합치면 숨은 확률(빨간 선) 가까이 모여요.</p>
+      <div id="cbars"></div>
+      <label for="creveal" style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="creveal"> 숨은 확률 보이기 (A 0.2 · B 0.6 · C 0.4)</label>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const P0=[0.2,0.6,0.4], NM=['A','B','C'], COL=['var(--a)','var(--b)','var(--c)'];
+const $=id=>document.getElementById(id);
+let S={max:16,shuffle:false,p:P0.slice(),log:[],rev:false,last:null};
+let G={rows:[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]],show:false};
+
+const machSVG=(i)=>{
+  const c=COL[i];let balls='';let s=17+i*31;
+  for(let k=0;k<11;k++){s=s*16807%2147483647;const x=58+(s%84);s=s*16807%2147483647;const y=46+(s%46);const dark=k%3===0;
+    balls+=`<circle cx="${x}" cy="${y}" r="9" fill="${dark?'#2a2f3a':'#fff'}" stroke="#2a2f3a" stroke-opacity=".35"/>`;}
+  return `<svg viewBox="0 0 200 230" aria-hidden="true">
+    <ellipse cx="100" cy="222" rx="70" ry="6" fill="#000" opacity=".12"/>
+    <rect x="38" y="112" width="124" height="104" rx="16" fill="${c}"/>
+    <rect x="38" y="112" width="124" height="18" rx="9" fill="#fff" opacity=".18"/>
+    <circle cx="100" cy="70" r="58" fill="#fff" opacity=".9" stroke="${c}" stroke-width="6"/>
+    <clipPath id="g${i}"><circle cx="100" cy="70" r="55"/></clipPath>
+    <g clip-path="url(#g${i})">${balls}</g>
+    <path d="M62 40 q14-18 34-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+    <circle cx="100" cy="150" r="16" fill="#fff" opacity=".95"/><rect x="96" y="138" width="8" height="24" rx="4" fill="${c}"/>
+    <rect x="70" y="178" width="60" height="30" rx="8" fill="#000" opacity=".22"/>
+    <g id="tray${i}"></g>
+  </svg>`;
+};
+const rate=(i,log)=>{let n=0,s=0;for(const r of log)if(r.i===i){n++;s+=r.r;}return {n,s,v:n?s/n:0};};
+
+function renderMachines(){
+  $('machines').innerHTML=NM.map((n,i)=>`<button class="mach" id="m${i}" data-i="${i}" aria-label="기계 ${n} 뽑기">${machSVG(i)}<span class="nm" style="color:${COL[i]}">기계 ${n}</span><span class="sub" id="ms${i}">시도 0 · 보상 0</span></button>`).join('');
+  for(let i=0;i<3;i++)$('m'+i).addEventListener('click',()=>pull(i));
+}
+function step(k){for(let j=1;j<=4;j++)$('st'+j).classList.toggle('on',j===k);}
+function pull(i){
+  if(S.log.length>=S.max)return;
+  const before=[0,1,2].map(j=>rate(j,S.log));
+  const tried=before.filter(b=>b.n>0);const best=tried.length?Math.max(...tried.map(b=>b.v)):-1;
+  const kind=(before[i].n>0&&before[i].v===best&&tried.length>=2)?'활용':'탐험';
+  const r=Math.random()<S.p[i]?1:0;
+  const cum=(S.log.length?S.log[S.log.length-1].cum:0)+r;
+  S.log.push({i,r,cum,kind});S.last=i;
+  const m=$('m'+i);m.classList.remove('pull');void m.offsetWidth;m.classList.add('pull');
+  step(2);setTimeout(()=>step(3),350);setTimeout(()=>step(S.log.length>=S.max?1:4),700);
+  render();
+}
+function render(){
+  const n=S.log.length,cum=n?S.log[n-1].cum:0;
+  $('s-round').textContent=n;$('s-round-of').textContent=`/ ${S.max} 회차`;$('s-cum').textContent=cum;
+  for(let i=0;i<3;i++){const k=rate(i,S.log);$('ms'+i).textContent=`시도 ${k.n} · 보상 ${k.s}`;
+    const t=document.querySelector('#m'+i+' #tray'+i);
+    if(t){const lastR=[...S.log].reverse().find(x=>x.i===i);t.innerHTML=lastR?`<circle cx="100" cy="193" r="12" fill="${lastR.r?'#1f9d55':'#d64545'}"/><text x="100" y="198" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${lastR.r}</text>`:'';}
+    $('m'+i).disabled=n>=S.max;}
+  const L=S.log[n-1];
+  $('msg').innerHTML=n===0?'기계를 하나 눌러 첫 회차를 시작하세요.':(n>=S.max?`마지막 회차 끝! 누적 보상 <b>${cum}</b>점. 보상률을 보고 가장 좋은 기계를 골라 보세요.`:`${n}회차 · 기계 ${NM[L.i]} → 보상 <span class="${L.r?'w':'l'}">${L.r}</span> (${L.kind}) · 다음 기계를 고르세요.`);
+  let best=-1,bi=-1;for(let i=0;i<3;i++){const k=rate(i,S.log);if(k.n&&k.v>best){best=k.v;bi=i;}}
+  $('bars').innerHTML=NM.map((nm,i)=>{const k=rate(i,S.log);
+    return `<div class="bar"><span class="lb" style="color:${COL[i]}">${nm}</span><span class="trk"><span class="fl" style="width:${Math.round(k.v*100)}%;background:${COL[i]};opacity:${i===bi?1:.55}"></span>${S.rev?`<span class="tp" style="left:calc(${S.p[i]*100}% - 1px)" title="숨은 확률"></span>`:''}</span><span class="vv">${k.n?`${k.s}/${k.n} = ${k.v.toFixed(2)}`:'시도 없음'}${S.rev?` · p=${S.p[i]}`:''}</span></div>`;}).join('')
+    +(S.rev?'<p class="hint" style="margin:6px 0 0">빨간 세로선이 숨은 확률이에요. 내 막대가 얼마나 가까운가요?</p>':'');
+  $('log').innerHTML=n?S.log.map((r,k)=>`<tr><td>${k+1}</td><td><b style="color:${COL[r.i]}">${NM[r.i]}</b></td><td class="r${r.r}">${r.r}</td><td>${r.cum}</td><td class="${r.kind==='활용'?'ut':'ex'}">${r.kind}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">아직 기록이 없어요.</td></tr>';
+  const lb=document.querySelector('.logbox');if(lb)lb.scrollTop=lb.scrollHeight;
+  $('reveal').disabled=n<S.max||S.rev;$('reveal').textContent=S.rev?'숨은 확률 공개됨':(n<S.max?`숨은 확률 공개 (${S.max}회 끝나면)`:'숨은 확률 공개');
+  $('undo').disabled=n===0||S.rev;
+  $('end').hidden=n<S.max;
+  if(n>=S.max){const ks=[0,1,2].map(i=>rate(i,S.log));const top=ks.reduce((a,b,i)=>b.n&&b.v>(ks[a].n?ks[a].v:-1)?i:a,0);
+    $('end-txt').textContent=`누적 보상 ${cum}점. 내 보상률로 본 최고의 기계는 ${NM[top]}예요. 확률을 공개해서 맞았는지 확인해 보세요!`;}
+}
+function suffix(){return `#play-${$('rounds').value}${$('shuffle').checked?'-mix':''}`;}
+function syncLink(){const x=suffix();$('suffix').textContent=x;$('try').setAttribute('href',x);$('copied').textContent='';}
+function reset(){S.max=+$('rounds').value;S.shuffle=$('shuffle').checked;S.p=P0.slice();syncLink();
+  if(S.shuffle){for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[S.p[i],S.p[j]]=[S.p[j],S.p[i]];}}
+  S.log=[];S.rev=false;step(1);render();}
+$('reveal').addEventListener('click',()=>{S.rev=true;render();});
+$('undo').addEventListener('click',()=>{S.log.pop();step(1);render();});
+$('reset').addEventListener('click',reset);
+$('rounds').addEventListener('change',reset);$('shuffle').addEventListener('change',reset);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(suffix());$('copied').textContent='복사했어요. 공유 링크 맨 뒤에 붙여 넣으세요.';}catch(e){$('copied').textContent='복사가 안 되면 위 글자를 직접 따라 적어 주세요: '+suffix();}});
+
+// ── 반 전체 합치기
+function renderClass(){
+  $('cbody').innerHTML=G.rows.map((r,g)=>`<tr><td><b>${g+1}모둠</b></td>${r.map((v,k)=>`<td><input type="number" min="0" inputmode="numeric" id="c${g}_${k}" value="${r.some(x=>x>0)?v:''}" aria-label="${g+1}모둠 ${NM[k>>1]} ${k%2?'보상':'시도'}"></td>`).join('')}</tr>`).join('');
+  G.rows.forEach((r,g)=>r.forEach((v,k)=>$(`c${g}_${k}`).addEventListener('input',e=>{G.rows[g][k]=Math.max(0,parseInt(e.target.value)||0);classTotals();})));
+  classTotals();
+}
+function classTotals(){
+  const t=[0,0,0,0,0,0];G.rows.forEach(r=>r.forEach((v,k)=>t[k]+=v));
+  $('cfoot').innerHTML='<td>합계</td>'+t.map(v=>`<td>${v}</td>`).join('');
+  const bad=[0,1,2].some(i=>t[i*2+1]>t[i*2]);
+  $('cbars').innerHTML=NM.map((nm,i)=>{const n=t[i*2],s=t[i*2+1],v=n?Math.min(1,s/n):0;
+    return `<div class="bar"><span class="lb" style="color:${COL[i]}">${nm}</span><span class="trk"><span class="fl" style="width:${Math.round(v*100)}%;background:${COL[i]}"></span>${G.show?`<span class="tp" style="left:calc(${P0[i]*100}% - 1px)"></span>`:''}</span><span class="vv">${n?`${s}/${n} = ${v.toFixed(2)}`:'입력 없음'}</span></div>`;}).join('')
+    +(bad?'<p class="hint" style="color:var(--lose);margin:6px 0 0">보상 횟수가 시도 횟수보다 큰 칸이 있어요. 다시 확인해 주세요.</p>':'');
+}
+$('addg').addEventListener('click',()=>{if(G.rows.length<12){G.rows.push([0,0,0,0,0,0]);renderClass();}});
+$('sample').addEventListener('click',()=>{G.rows=[[3,1,9,5,4,2],[5,1,8,6,3,1],[2,0,11,6,3,2],[4,1,7,5,5,2],[3,0,10,6,3,1],[4,1,8,4,4,2]];renderClass();});
+$('clearc').addEventListener('click',()=>{G.rows=G.rows.map(()=>[0,0,0,0,0,0]);renderClass();});
+$('creveal').addEventListener('change',e=>{G.show=e.target.checked;classTotals();});
+
+// ── 화면 전환 (#game / #class)
+let mode='';
+function route(first){
+  const h=location.hash.replace('#','');
+  const c=h==='class', t=h==='teacher';
+  const teach=c||t;
+  $('nav').hidden=!teach;$('tset').hidden=!t;
+  $('view-game').hidden=c;$('view-class').hidden=!c;
+  $('tab-game').classList.toggle('on',!c);$('tab-class').classList.toggle('on',c);
+  if(c)return;
+  const m=/^play-(10|16|30)(-mix)?$/.exec(h);
+  const key=t?'teacher':(m?h:'default');
+  if(key===mode&&!first)return;
+  mode=key;
+  if(!t){$('rounds').value=m?m[1]:'16';$('shuffle').checked=!!(m&&m[2]);}
+  if(!first)reset();else syncLink();
+}
+window.addEventListener('hashchange',()=>route(false));
+
+function start(d){
+  if(d&&d.S)S=Object.assign(S,d.S);if(d&&d.G)G=Object.assign(G,d.G);
+  $('rounds').value=String(S.max);$('shuffle').checked=S.shuffle;$('creveal').checked=G.show;
+  route(true);renderMachines();if(!(d&&d.S))reset();render();renderClass();
+}
+try{window.claude?.hot?.snapshot?.(()=>({S,G}));}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
