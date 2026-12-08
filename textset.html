@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>텍스트를 집합으로 · 7차시</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--panel:light-dark(#f3f6fb,#18223a);--line:light-dark(#d6dde8,#2c3a58);--ink:light-dark(#14213d,#e9eef8);--mute:light-dark(#5b6880,#a3b0c8);--a:#2f6fe4;--b:#f08c1a;--c:#22a06b;--bad:light-dark(#c2410c,#fdba74);--chip:light-dark(#ffffff,#0f1626)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:26px}
+.kicker{margin:0 0 6px;color:var(--mute);font-size:14px}
+.lead{color:var(--mute);margin:8px 0 0;max-width:62ch}
+.flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:20px 0 0}
+.flow li{background:var(--panel);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.flow li+li::before{content:"→";margin-right:8px;color:var(--mute);font-weight:400}
+.box{background:var(--panel);border-radius:22px;padding:22px;margin-top:18px}
+.box p{margin:6px 0 0}
+.mute{color:var(--mute);font-size:14px}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 12px;min-height:38px}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:600}
+.chip button{border:0;background:transparent;padding:0 2px;min-height:0;color:var(--mute)}
+.chip.stop{border-color:var(--b)}
+.addbox{display:flex;gap:6px}
+input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--chip);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+.doc{background:var(--panel);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.doc header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.doc .tag{font-family:Jua,sans-serif;font-size:24px}
+.doc textarea{width:100%;min-height:64px;resize:vertical}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.1fr);gap:6px;align-items:center}
+.row .eo{background:var(--chip);border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;font-weight:600;overflow-wrap:anywhere}
+.row .arr{color:var(--mute);text-align:center}
+.row input{width:100%}
+.row .st{grid-column:1/-1;font-size:13px;min-height:0;padding-left:4px}
+.st.ok{color:var(--c)}
+.st.no{color:var(--bad)}
+.st.my{color:var(--mute)}
+.label{font-size:13px;color:var(--mute);font-weight:600;margin:4px 0 0}
+.chip.tok{cursor:pointer;background:var(--chip)}
+.chip.tok.isstop{text-decoration:line-through;color:var(--mute);border-style:dashed;border-color:var(--b)}
+.setline{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.setline .n{color:var(--a)}
+.empty{color:var(--mute);font-size:14px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{font-size:13px;color:var(--mute)}
+td.c{text-align:center}
+.tblwrap{overflow-x:auto}
+.ubig{font-size:20px;font-weight:800;overflow-wrap:anywhere;margin-top:10px}
+.numsets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:12px}
+.numsets div{background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
+.note{margin-top:12px;background:var(--chip);border-left:4px solid var(--b);border-radius:8px;padding:8px 12px}
+.calc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+ol.q{margin:10px 0 0;padding-left:22px}
+ol.q li{margin:6px 0}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <p class="kicker">Ⅱ 텍스트 데이터 처리 · 7차시</p>
+  <h1>텍스트를 집합으로</h1>
+  <p class="lead">컴퓨터에게 문장은 글자의 줄일 뿐입니다. 문장을 어절로 자르고, 사전형으로 바꾸고, 불용어를 걸러 내어 단어집합과 전체집합 U를 만들어 봅니다. 4차시 퍼셉트론에 숫자를 넣었듯이, 문장도 숫자로 다루려는 첫걸음입니다.</p>
+  <ol class="flow" aria-label="오늘의 흐름">
+    <li>문장</li><li>어절</li><li>사전형</li><li>불용어 제거</li><li>단어집합</li><li>합집합 U와 번호</li>
+  </ol>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+  <section class="box" id="stopbox" aria-labelledby="h-stop">
+    <h2 id="h-stop">1. 불용어 목록</h2>
+    <p class="mute">불용어는 분석에 도움이 되지 않아 빼기로 한 단어입니다. 단어를 누르면 목록에서 빠지고, 입력창으로 새 불용어를 더할 수 있습니다. 아래 글에서 사전형 칩을 눌러도 켜고 끌 수 있습니다.</p>
+    <div class="chips" id="stopchips"></div>
+    <div class="tools">
+      <div class="addbox">
+        <input type="text" id="stopinput" placeholder="불용어 추가 (사전형으로)" aria-label="불용어 추가">
+        <button type="button" id="stopadd">추가</button>
+      </div>
+      <button type="button" id="stopreset">기본 목록으로</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-docs" style="margin-top:18px">
+    <h2 id="h-docs">2. 글마다 단어집합 만들기</h2>
+    <p class="mute">어절 옆 칸에 사전형을 직접 적어 보세요. 글 A, B, C는 급식 후기이고, 글 D에는 활동 1에서 쓴 내 문장을 넣을 수 있습니다. 글은 고쳐 써도 됩니다.</p>
+    <div class="tools">
+      <button type="button" id="fillall">모두 정답 채우기</button>
+      <button type="button" id="clearall">모두 지우기</button>
+    </div>
+    <div class="docs" id="docs"></div>
+  </section>
+
+  <section class="box" id="unionbox" aria-labelledby="h-union">
+    <h2 id="h-union">3. 합집합 사전 U와 번호</h2>
+    <p class="mute">모든 단어집합을 합치면 전체집합 U가 됩니다. U의 원소를 가나다순으로 놓고 번호를 붙입니다. 이 번호를 정수 인코딩이라고 합니다.</p>
+    <div class="ubig" id="ubig"></div>
+    <div class="numsets" id="numsets"></div>
+    <div class="tblwrap"><table id="utable" aria-label="전체집합 U의 번호표"></table></div>
+    <div class="note" id="note1" hidden></div>
+    <div class="note" id="note2" hidden></div>
+  </section>
+
+  <section class="box" aria-labelledby="h-calc">
+    <h2 id="h-calc">4. 두 집합 비교해 보기</h2>
+    <div class="calc">
+      <label for="selx">첫째 집합</label><select id="selx"></select>
+      <label for="sely">둘째 집합</label><select id="sely"></select>
+    </div>
+    <p class="setline" id="calcout" style="margin-top:12px"></p>
+  </section>
+
+  <section class="box" aria-labelledby="h-think">
+    <h2 id="h-think">생각해 보기</h2>
+    <ol class="q">
+      <li>n(A) + n(B) + n(C)와 n(U)는 같은가요? 다르다면 왜 다를까요?</li>
+      <li>'급식'을 불용어에 넣으면 단어집합과 U는 어떻게 달라지나요? 주제어를 불용어로 정해도 될까요?</li>
+      <li>U만 보고는 알 수 없는 것은 무엇인가요? (힌트: 표의 마지막 열)</li>
+    </ol>
+  </section>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">인공지능 수학 · 수업용 페이지</div></footer>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var PRESET=[
+  {name:'A',text:'오늘 급식은 정말 맛있었다'},
+  {name:'B',text:'급식 줄이 너무 길어서 힘들었다'},
+  {name:'C',text:'급식 메뉴가 아주 다양해서 만족했다'},
+  {name:'D',text:''}
+];
+var DICT={'오늘':'오늘','급식은':'급식','정말':'정말','맛있었다':'맛있다','급식':'급식','줄이':'줄','너무':'너무','길어서':'길다','힘들었다':'힘들다','메뉴가':'메뉴','아주':'아주','다양해서':'다양하다','만족했다':'만족하다'};
+var DEFAULT_STOP=['오늘','정말','너무','아주'];
+var stop=DEFAULT_STOP.slice();
+var docs=PRESET.map(function(p){return {name:p.name,text:p.text,lemma:{}}});
+
+function words(t){
+  return t.split(/\s+/).map(function(w){return w.replace(/[.,!?~…"'“”‘’()]/g,'')}).filter(function(w){return w.length>0});
+}
+function lemmaOf(d,w){return (d.lemma[w]||'').trim()}
+function tokensOf(d){return words(d.text).map(function(w){return lemmaOf(d,w)}).filter(function(t){return t.length>0})}
+function keptOf(d){return tokensOf(d).filter(function(t){return stop.indexOf(t)<0})}
+function setOf(d){var s=[];keptOf(d).forEach(function(t){if(s.indexOf(t)<0)s.push(t)});return s}
+function braces(arr){return '{ '+arr.join(', ')+' }'}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+
+/* 불용어 목록 */
+function renderStop(){
+  var box=$('stopchips');box.innerHTML='';
+  if(!stop.length){box.appendChild(el('span','empty','불용어가 없습니다.'));}
+  stop.forEach(function(w){
+    var c=el('span','chip stop');
+    c.appendChild(el('span','',w));
+    var b=el('button','','×');
+    b.type='button';b.setAttribute('aria-label',w+' 불용어에서 빼기');
+    b.addEventListener('click',function(){toggleStop(w)});
+    c.appendChild(b);box.appendChild(c);
+  });
+}
+function toggleStop(w){
+  var i=stop.indexOf(w);
+  if(i>=0)stop.splice(i,1);else stop.push(w);
+  renderStop();update();
+}
+$('stopadd').addEventListener('click',function(){
+  var v=$('stopinput').value.trim();
+  if(v&&stop.indexOf(v)<0){stop.push(v);renderStop();update();}
+  $('stopinput').value='';
+});
+$('stopinput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('stopadd').click();}});
+$('stopreset').addEventListener('click',function(){stop=DEFAULT_STOP.slice();renderStop();update();});
+
+/* 글 카드 */
+var cards=[];
+function buildDocs(){
+  var host=$('docs');host.innerHTML='';cards=[];
+  docs.forEach(function(d,i){
+    var card=el('article','doc');
+    var head=el('header');
+    head.appendChild(el('span','tag','글 '+d.name));
+    var tools=el('div','tools');tools.style.marginTop='0';
+    var bf=el('button','','정답 채우기');bf.type='button';
+    var bc=el('button','','지우기');bc.type='button';
+    tools.appendChild(bf);tools.appendChild(bc);head.appendChild(tools);
+    card.appendChild(head);
+    var ta=document.createElement('textarea');
+    ta.id='ta'+i;ta.value=d.text;
+    ta.setAttribute('aria-label','글 '+d.name+' 문장');
+    ta.placeholder=d.name==='D'?'활동 1에서 쓴 내 문장을 여기에 입력하세요.':'문장을 입력하세요.';
+    card.appendChild(ta);
+    card.appendChild(el('p','label','어절 → 사전형 (직접 입력)'));
+    var rows=el('div','rows');card.appendChild(rows);
+    card.appendChild(el('p','label','사전형 단어 (누르면 불용어로 켜고 끔)'));
+    var chips=el('div','chips');chips.style.marginTop='0';card.appendChild(chips);
+    card.appendChild(el('p','label','단어집합'));
+    var setline=el('p','setline');card.appendChild(setline);
+    host.appendChild(card);
+    var ref={rows:rows,chips:chips,setline:setline,inputs:[]};
+    cards.push(ref);
+    ta.addEventListener('input',function(){d.text=ta.value;buildRows(i);update();});
+    bf.addEventListener('click',function(){fillDoc(i);buildRows(i);update();});
+    bc.addEventListener('click',function(){d.lemma={};buildRows(i);update();});
+    buildRows(i);
+  });
+}
+function buildRows(i){
+  var d=docs[i],ref=cards[i];
+  ref.rows.innerHTML='';ref.inputs=[];
+  var ws=words(d.text);
+  if(!ws.length){ref.rows.appendChild(el('p','empty','문장을 입력하면 어절이 나타납니다.'));return;}
+  ws.forEach(function(w){
+    var r=el('div','row');
+    r.appendChild(el('span','eo',w));
+    r.appendChild(el('span','arr','→'));
+    var inp=document.createElement('input');
+    inp.type='text';inp.value=d.lemma[w]||'';
+    inp.setAttribute('aria-label',w+'의 사전형');
+    inp.placeholder='사전형';
+    var st=el('div','st');
+    inp.addEventListener('input',function(){
+      d.lemma[w]=inp.value.trim();
+      showStatus(st,w,inp.value.trim());
+      update();
+    });
+    r.appendChild(inp);r.appendChild(st);
+    ref.rows.appendChild(r);
+    showStatus(st,w,(d.lemma[w]||'').trim());
+  });
+}
+function showStatus(st,w,v){
+  st.className='st';st.textContent='';
+  if(!v)return;
+  if(DICT.hasOwnProperty(w)){
+    if(v===DICT[w]){st.className='st ok';st.textContent='맞아요';}
+    else{st.className='st no';st.textContent='다시 생각해 봐요. 사전형은 기본 형태(동사·형용사는 ~다)로 적어요.';}
+  }else{st.className='st my';st.textContent='내가 정한 사전형';}
+}
+function fillDoc(i){
+  var d=docs[i];
+  words(d.text).forEach(function(w){if(DICT.hasOwnProperty(w))d.lemma[w]=DICT[w];});
+}
+$('fillall').addEventListener('click',function(){docs.forEach(function(d,i){fillDoc(i);buildRows(i);});update();});
+$('clearall').addEventListener('click',function(){docs.forEach(function(d,i){d.lemma={};buildRows(i);});update();});
+
+/* 계산과 표시 */
+function update(){
+  docs.forEach(function(d,i){
+    var ref=cards[i];
+    ref.chips.innerHTML='';
+    var toks=tokensOf(d);
+    if(!toks.length){ref.chips.appendChild(el('span','empty','사전형을 입력하면 여기에 나타납니다.'));}
+    toks.forEach(function(t){
+      var isStop=stop.indexOf(t)>=0;
+      var c=el('button','chip tok'+(isStop?' isstop':''),t);
+      c.type='button';
+      c.setAttribute('aria-pressed',isStop?'true':'false');
+      c.title=isStop?'불용어입니다. 누르면 불용어에서 뺍니다.':'누르면 불용어로 정합니다.';
+      c.addEventListener('click',function(){toggleStop(t)});
+      ref.chips.appendChild(c);
+    });
+    ref.setline.innerHTML='';
+    if(!toks.length){ref.setline.appendChild(el('span','empty','아직 사전형을 입력하지 않았어요.'));}
+    else{
+      var s=setOf(d);
+      ref.setline.appendChild(document.createTextNode(d.name+' = '+braces(s)+'  '));
+      var n=el('span','n','n('+d.name+') = '+s.length);
+      ref.setline.appendChild(n);
+    }
+  });
+  renderUnion();
+  renderSelects();
+}
+
+function renderUnion(){
+  var active=docs.filter(function(d){return setOf(d).length>0});
+  var U=[];
+  active.forEach(function(d){setOf(d).forEach(function(t){if(U.indexOf(t)<0)U.push(t)})});
+  U.sort(function(a,b){return a.localeCompare(b,'ko')});
+  var idx={};U.forEach(function(w,i){idx[w]=i+1});
+  var counts={},inDocs={};
+  active.forEach(function(d){
+    keptOf(d).forEach(function(t){counts[t]=(counts[t]||0)+1});
+    setOf(d).forEach(function(t){(inDocs[t]=inDocs[t]||[]).push(d.name)});
+  });
+  var names=active.map(function(d){return d.name}).join(' ∪ ');
+  var ubig=$('ubig');
+  if(!U.length){
+    ubig.textContent='아직 단어집합이 없습니다. 위에서 사전형을 입력해 보세요.';
+    ubig.className='ubig empty';
+  }else{
+    ubig.className='ubig';
+    ubig.textContent='U = '+names+' = '+braces(U)+'   n(U) = '+U.length;
+  }
+  var ns=$('numsets');ns.innerHTML='';
+  active.forEach(function(d){
+    var nums=setOf(d).map(function(t){return idx[t]}).sort(function(a,b){return a-b});
+    ns.appendChild(el('div','',d.name+' → '+braces(nums)));
+  });
+  var tb=$('utable');tb.innerHTML='';
+  if(U.length){
+    var thead=document.createElement('thead'),hr=document.createElement('tr');
+    ['번호','단어','나온 글','실제로 나온 횟수'].forEach(function(h){hr.appendChild(el('th','',h))});
+    thead.appendChild(hr);tb.appendChild(thead);
+    var tbody=document.createElement('tbody');
+    U.forEach(function(w,i){
+      var tr=document.createElement('tr');
+      tr.appendChild(el('td','c',String(i+1)));
+      tr.appendChild(el('td','',w));
+      tr.appendChild(el('td','',inDocs[w].join(', ')));
+      tr.appendChild(el('td','c',counts[w]+'번'));
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody);
+  }
+  var n1=$('note1'),n2=$('note2');
+  n1.hidden=true;n2.hidden=true;
+  if(active.length>=2){
+    var sum=0;active.forEach(function(d){sum+=setOf(d).length});
+    var sumTxt=active.map(function(d){return 'n('+d.name+')'}).join(' + ');
+    if(sum>U.length){
+      n1.hidden=false;
+      n1.textContent=sumTxt+' = '+sum+' 이지만 n(U) = '+U.length+' 입니다. 여러 집합에 함께 있는 단어는 U에 한 번만 들어가기 때문에 '+(sum-U.length)+'만큼 줄었습니다.';
+    }else{
+      n1.hidden=false;
+      n1.textContent=sumTxt+' = '+sum+' 이고 n(U) = '+U.length+' 입니다. 겹치는 단어가 없어서 같습니다.';
+    }
+  }
+  var top=null;U.forEach(function(w){if(counts[w]>1&&(top===null||counts[w]>counts[top]))top=w});
+  if(top!==null){
+    n2.hidden=false;
+    n2.textContent="'"+top+"'은(는) 글에서 "+counts[top]+"번 나왔지만 U에는 1개뿐입니다. 집합은 순서와 중복을 버리기 때문에, 무엇이 있는지는 알 수 있어도 몇 번 나왔는지는 알 수 없습니다.";
+  }
+}
+
+function renderSelects(){
+  var sx=$('selx'),sy=$('sely');
+  var px=sx.value,py=sy.value;
+  [sx,sy].forEach(function(s){s.innerHTML='';});
+  docs.forEach(function(d){
+    [sx,sy].forEach(function(s){
+      var o=document.createElement('option');o.value=d.name;o.textContent='글 '+d.name;s.appendChild(o);
+    });
+  });
+  sx.value=px||'A';sy.value=py||'B';
+  var X=docs.filter(function(d){return d.name===sx.value})[0];
+  var Y=docs.filter(function(d){return d.name===sy.value})[0];
+  var a=setOf(X),b=setOf(Y);
+  var uni=a.slice();b.forEach(function(t){if(uni.indexOf(t)<0)uni.push(t)});
+  var inter=a.filter(function(t){return b.indexOf(t)>=0});
+  $('calcout').innerHTML='';
+  var o=$('calcout');
+  o.appendChild(document.createTextNode(X.name+' ∪ '+Y.name+' = '+braces(uni)+'  (원소 '+uni.length+'개)'));
+  o.appendChild(document.createElement('br'));
+  o.appendChild(document.createTextNode(X.name+' ∩ '+Y.name+' = '+(inter.length?braces(inter):'∅ (공집합)')+'  (원소 '+inter.length+'개)'));
+}
+$('selx').addEventListener('change',update);
+$('sely').addEventListener('change',update);
+
+renderStop();
+buildDocs();
+update();
+</script>
+</body>
+</html>
