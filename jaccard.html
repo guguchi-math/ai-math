@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
 <title>감정 저울 · 자카드 유사도 · 11차시</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <style>
@@ -49,6 +50,15 @@ main button.t small{color:var(--mute);font-size:12px}main button.t.off{opacity:.
 main button.next{width:100%;border:0;background:var(--plum);color:#fff;font-weight:700;font-size:18px;padding:12px}
 main button.back{color:var(--ink);border-color:var(--line);background:var(--card);margin-bottom:14px}
 .pick input{font:inherit;color:#1f2228;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:3px 10px;width:10em}
+@media screen{:root[data-theme=dark]{color-scheme:dark;--ink:#eceef2;--mute:#a2a9b5;--bg:#121418;--card:#1e2128;--line:#383e4a;--plum:#2b303a;--pos:#5b9bff;--neg:#ff6f66}}
+@media screen{
+:root[data-theme=dark] textarea{color:#eceef2!important;background:#14161b!important;-webkit-text-fill-color:#eceef2}
+:root[data-theme=dark] .pick input{color:#eceef2;background:#14161b}
+:root[data-theme=dark] .tag.pos,:root[data-theme=dark] .tag.neg,:root[data-theme=dark] .tag{color:#0d1117}
+:root[data-theme=dark] .scale path[stroke="#3a3f49"],:root[data-theme=dark] .scale circle{stroke:#c6ccd7}
+:root[data-theme=dark] .scale circle{fill:#1e2128}
+:root[data-theme=dark] .res{box-shadow:0 8px 24px #0006}
+}
 </style>
 </head>
 <body>

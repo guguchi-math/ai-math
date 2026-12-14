@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
 <title>취향 짝꿍 · 유클리드 거리와 코사인 유사도 · 12차시</title>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +44,34 @@ label.q{display:block;margin-top:14px;font-weight:700}
 .names input{width:7em}
 .movies input{width:6em;padding:4px 6px}#rate th,#rate td{padding:5px 3px}.names input{width:5.5em!important}#rate select{padding:4px}
 @media print{header .tabs,header a,button,.noprint{display:none!important}header{background:none;color:var(--ink);padding:0}body{background:#fff}section{break-inside:avoid}}
+@media screen{:root[data-theme=dark]{color-scheme:dark;--ink:#efeaf3;--mute:#b3a9bd;--bg:#17121c;--card:#221b29;--line:#43374e;--eu:#2dd4bf;--co:#fb923c}}
+@media screen{
+:root[data-theme=dark] button,:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background:#2b2333}
+:root[data-theme=dark] .tabs button{background:#ffffff26}
+:root[data-theme=dark] .tabs button.on{background:var(--bg);color:#fff}
+:root[data-theme=dark] .opt button.on,:root[data-theme=dark] .go{background:#8a3f79;color:#fff;border-color:#8a3f79}
+:root[data-theme=dark] th{background:#322840}
+:root[data-theme=dark] .f{background:#2b2333}
+:root[data-theme=dark] tr.me td{background:#ffffff14}
+:root[data-theme=dark] .ok{color:#4ade80}
+:root[data-theme=dark] .no{color:#f87171}
+:root[data-theme=dark] input.ok{background:#16361f;border-color:#4ade80}
+:root[data-theme=dark] input.no{background:#43191c;border-color:#f87171}
+:root[data-theme=dark] #g2 svg text:not([fill]),:root[data-theme=dark] #g3 svg text:not([fill]){fill:var(--ink)}
+:root[data-theme=dark] svg [stroke="#e4dacb"]{stroke:#43374e}
+:root[data-theme=dark] svg [stroke="#6f6778"]{stroke:#b3a9bd}
+:root[data-theme=dark] svg [fill="#6f6778"]{fill:#b3a9bd}
+:root[data-theme=dark] svg [stroke="#4b2142"]{stroke:#e6b3da}
+:root[data-theme=dark] svg [fill="#4b2142"]{fill:#e6b3da}
+:root[data-theme=dark] svg [stroke="#0f766e"]{stroke:#2dd4bf}
+:root[data-theme=dark] svg [fill="#0f766e"]{fill:#2dd4bf}
+:root[data-theme=dark] svg [stroke="#c2410c"]{stroke:#fb923c}
+:root[data-theme=dark] svg [fill="#c2410c"]{fill:#fb923c}
+:root[data-theme=dark] svg [stroke="#2563eb"]{stroke:#7cb0ff}
+:root[data-theme=dark] svg [fill="#2563eb"]{fill:#7cb0ff}
+:root[data-theme=dark] svg [stroke="#7c6f2b"]{stroke:#d8c65a}
+:root[data-theme=dark] svg [fill="#7c6f2b"]{fill:#d8c65a}
+}
 </style>
 </head>
 <body>

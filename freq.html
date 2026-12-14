@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="theme.js"></script>
 <title>단어 영수증 · 빈도수 벡터 · 9차시</title>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +53,22 @@ select,textarea{font:inherit;border:1.5px solid var(--line);border-radius:8px;ba
 .chip[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);font-weight:700}
 .chip.cut{text-decoration:line-through;color:#aaa;background:#eee}
 .next{text-align:right;margin-top:24px}
+@media screen{:root[data-theme=dark]{color-scheme:dark;--bg:#141c18;--paper:#1f2a24;--ink:#e8efe9;--mute:#9fada4;--line:#3a4c41}}
+@media screen{
+:root[data-theme=dark] .receipt,:root[data-theme=dark] table,:root[data-theme=dark] .chip,:root[data-theme=dark] .btn.no{background:var(--paper)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root[data-theme=dark] td.hi{background:var(--yellow);color:#22302a}
+:root[data-theme=dark] .chip.cut{background:#2a332e;color:#76837b}
+:root[data-theme=dark] .s{color:#6f7b73}
+:root[data-theme=dark] th{background:#2b4a3b}
+:root[data-theme=dark] input,:root[data-theme=dark] textarea,:root[data-theme=dark] select{color:#e8efe9!important;background-color:#17211c!important;-webkit-text-fill-color:#e8efe9;caret-color:#e8efe9}
+:root[data-theme=dark] td input.good{background-color:#1f4a34!important}
+:root[data-theme=dark] td input.bad{background-color:#5a2a1d!important}
+:root[data-theme=dark] .cloud button{color:#7fd3ad}
+:root[data-theme=dark] .cloud button.big{color:#ff8a63}
+:root[data-theme=dark] .row b{color:#ff8a63}
+:root[data-theme=dark] .bar i{background:#3f9c78}
+:root[data-theme=dark] .bar.top1 i{background:var(--red)}
+}
 </style>
 </head>
 <body>
