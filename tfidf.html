@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단어의 몸값 · TF-IDF · 10차시</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4efe3;--paper:#fffdf7;--ink:#22302a;--mute:#6d766f;--line:#d9d0bc;--green:#1f5c46;--red:#d9502b;--yellow:#f2b632}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all}
+.top{background:var(--green);color:#fff;padding:18px max(16px,calc(50% - 530px)) 0}
+.top a{color:#fff;font-size:14px;opacity:.85}
+h1,h2,h3{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;margin:0;line-height:1.3}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:26px}h3{font-size:20px}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.tabs button{border:0;border-radius:14px 14px 0 0;background:#ffffff26;color:#fff;padding:10px 18px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:1092px;margin:0 auto;padding:24px 16px 60px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+button:disabled{cursor:default}
+.lead{margin:4px 0 18px;color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 330px;gap:22px;align-items:start}
+@media(max-width:780px){.split{grid-template-columns:1fr}}
+.paper{background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:20px 22px;box-shadow:5px 5px 0 #0000000d;margin-bottom:18px}
+.words{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:10px;align-items:center}
+.w{border:0;border-bottom:3px solid var(--yellow);background:#f2b63222;padding:2px 8px;border-radius:5px 5px 0 0}
+.w.done{background:var(--green);border-color:var(--green);color:#fff}
+.s{color:#a9a99c;padding:2px 2px}
+.receipt{background:#fff;font-variant-numeric:tabular-nums;padding:18px 18px 26px;position:sticky;top:12px;box-shadow:0 6px 18px #0002;
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.receipt h3{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.row b{color:var(--red)}
+.tally{flex:1;text-align:right;letter-spacing:2px;color:var(--mute)}
+.vec{border-top:2px dashed var(--line);margin-top:10px;padding-top:10px;font-size:19px;text-align:center}
+.btn{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:7px 18px;box-shadow:2px 3px 0 var(--ink)}
+.btn.main{background:var(--red);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btn.ok{background:var(--green);color:#fff}.btn.no{background:#e8e2d3;text-decoration:line-through}
+.msg{border-left:6px solid var(--red);background:#d9502b12;padding:10px 14px;margin-top:12px}
+.hide{display:none!important}
+.bars{margin-top:12px}
+.bar{display:grid;grid-template-columns:110px 1fr 30px;gap:8px;align-items:center;margin:5px 0}
+.bar i{display:block;height:18px;background:var(--green);border-radius:0 9px 9px 0}
+.bar.top1 i{background:var(--red)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.three .paper{margin:0}
+select,textarea{font:inherit;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:8px;width:100%}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 13px}
+.chip[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);font-weight:700}
+.chip.cut{text-decoration:line-through;color:#aaa;background:#eee}
+.next{text-align:right;margin-top:24px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:#fff}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
+th{background:#1f5c4614}
+.scroll{overflow-x:auto}
+td input{width:58px;font:inherit;text-align:center;border:1.5px solid var(--line);border-radius:6px}
+td input.good{background:#1f5c4622;border-color:var(--green)}td input.bad{background:#d9502b22;border-color:var(--red)}
+td.hi{background:var(--yellow);font-weight:700}
+.formula{background:var(--green);color:#fff;border-radius:10px;padding:10px 16px;margin:8px 0;text-align:center}
+.doc textarea{margin:4px 0 10px}
+input,textarea,select{color:#22302a!important;background-color:#fff!important;-webkit-text-fill-color:#22302a;caret-color:#22302a}
+td input.good{background-color:#d6e8dc!important}td input.bad{background-color:#f8d9cf!important}
+</style>
+</head>
+<body>
+<header class="top">
+ <a href="index.html">← 인공지능 수학 수업</a>
+ <h1>단어의 몸값</h1>
+ <div>10차시 · TF-IDF로 진짜 핵심 단어 찾기</div>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<main>
+<section data-t="① 문제">
+ <h2>가장 많이 나온 "우리"가 핵심일까?</h2>
+ <p class="lead">세 동아리의 홍보글입니다. 글 하나를 문서 하나로 봅니다. 흐린 글자는 계산에서 뺍니다.</p>
+ <div class="three" id="docs"></div>
+ <div class="paper" style="margin-top:18px"><h3>아이디어: 흔한 단어는 몸값을 낮추자</h3>
+  <p><b>TF</b> (단어빈도): 그 글에 단어가 나온 횟수<br><b>DF</b> (문서빈도): 그 단어가 나온 <u>글의 개수</u><br><b>IDF</b> (역문서빈도): 여러 글에 나올수록 작아지는 값</p>
+  <div class="formula">IDF = 전체 문서 수 ÷ DF &nbsp;&nbsp;|&nbsp;&nbsp; TF-IDF = TF × IDF</div></div>
+</section>
+
+<section data-t="② 계산하기">
+ <h2>세 계단으로 계산하기</h2>
+ <p class="lead">빈칸을 채우고 확인을 누르세요. 모두 맞으면 다음 계단이 열립니다.</p>
+ <div class="paper"><h3>TF 표 (빈도수 벡터)</h3><div class="scroll" id="tfT"></div></div>
+ <div class="paper" id="s0"><h3>1계단 · DF</h3><p>각 단어는 3개의 글 중 몇 개에 나왔나요?</p><div class="scroll"></div></div>
+ <div class="paper hide" id="s1"><h3>2계단 · IDF</h3><p>IDF = 3 ÷ DF</p><div class="scroll"></div></div>
+ <div class="paper hide" id="s2"><h3>3계단 · TF-IDF</h3><p>TF × IDF 를 계산하세요.</p><div class="scroll"></div></div>
+</section>
+
+<section data-t="③ 비교하기">
+ <h2>1등 단어가 바뀌었을까?</h2>
+ <p class="lead">왼쪽은 빈도수(TF), 오른쪽은 TF-IDF입니다.</p>
+ <div id="cmp"></div>
+ <div class="msg"><b>"우리", "동아리"</b>는 모든 글에 나와서 IDF가 1, 즉 가산점이 없습니다. <b>"기타", "빵", "코딩"</b>은 한 글에만 나와서 3배가 되어 1등이 되었어요.</div>
+</section>
+
+<section data-t="④ 내 문장으로">
+ <h2>내가 쓴 글의 핵심 단어는?</h2>
+ <p class="lead">글을 2개 이상 쓰고 <b>단어 나누기</b> → 결과를 다듬고 → <b>계산하기</b></p>
+ <div id="mine"></div>
+ <div class="opts"><button class="btn" id="add">글 추가</button><button class="btn" id="ex">예시 넣기</button><button class="btn main" id="split">1. 단어 나누기</button></div>
+ <div class="paper hide" id="edit"><h3>단어 다듬기</h3><p>컴퓨터가 조사를 대강 떼었어요. 틀린 곳은 직접 고치세요. (예: 맛있었다 → 맛있다, 필요 없는 말은 지우기) 단어는 띄어쓰기로 구분합니다.</p><div id="toks"></div><button class="btn main" id="calc">2. TF-IDF 계산하기</button></div>
+ <div id="out" aria-live="polite"></div>
+</section>
+
+<section data-t="⑤ 생각하기">
+ <h2>계산한 표를 보고 생각해 보기</h2>
+ <div class="paper"><h3>② 계산하기의 밴드부</h3><div class="scroll"><table>
+  <tr><th></th><th>우리</th><th>동아리</th><th>기타</th><th>공연</th></tr>
+  <tr><th>TF</th><td>3</td><td>2</td><td>2</td><td>1</td></tr>
+  <tr><th>IDF</th><td>1</td><td>1</td><td>3</td><td>3</td></tr>
+  <tr><th>TF-IDF</th><td>3</td><td>2</td><td class="hi">6</td><td>3</td></tr></table></div></div>
+ <div class="paper"><h3>1. 순위가 뒤집힌 이유</h3><p>"우리"가 "기타"보다 더 많이 나왔는데, 왜 점수는 "기타"가 더 높을까요?</p><textarea rows="3" data-k="c1" placeholder=""우리"는 … 반면 "기타"는 …" aria-label="1번 답"></textarea></div>
+ <div class="paper"><h3>2. 점수가 같으면 똑같이 중요할까?</h3><p>"우리"와 "공연"은 둘 다 <b>3점</b>이에요. 밴드부를 소개하는 데 똑같이 중요한 단어일까요?</p><textarea rows="3" data-k="c2" placeholder="나는 ___가 더 중요하다고 생각한다. 왜냐하면 …" aria-label="2번 답"></textarea></div>
+ <div class="paper"><h3>3. 다른 동아리도 "기타"를 쓴다면?</h3><p>제빵부와 코딩부 글에도 "기타"가 나온다면, 밴드부의 "기타"는 몇 점이 될까요? 그때 1등 단어와, 그 결과에 대한 생각을 써 보세요.</p><textarea rows="3" data-k="c3" placeholder="DF가 ___이 되어 … 1등은 …" aria-label="3번 답"></textarea></div>
+ <div class="paper"><h3>4. 컴퓨터 속이기</h3><p>밴드부 글에 "우리"를 <b>몇 번</b> 쓰면 "기타"를 이기고 1등이 될까요? 그렇게 1등이 된 "우리"는 핵심 단어일까요?</p><textarea rows="3" data-k="c4" placeholder="___번 쓰면 … 그런데 …" aria-label="4번 답"></textarea></div>
+</section>
+<div class="next"><button class="btn main" id="next">다음 단계 →</button></div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+var sec=[].slice.call(document.querySelectorAll('section')),cur=0;
+function show(i){cur=i;sec.forEach(function(s,j){s.classList.toggle('hide',i!==j);$('tabs').children[j].setAttribute('aria-selected',i===j)});$('next').classList.toggle('hide',i===sec.length-1);window.scrollTo(0,0)}
+sec.forEach(function(s,i){var b=el('button','',s.dataset.t);b.setAttribute('role','tab');b.onclick=function(){show(i)};$('tabs').appendChild(b)});
+$('next').onclick=function(){show(cur+1)};
+function fmt(v){return String(Math.round(v*100)/100)}
+function analyze(docs){var U=[],tf=docs.map(function(){return Object.create(null)});docs.forEach(function(d,i){d.forEach(function(w){if(U.indexOf(w)<0)U.push(w);tf[i][w]=(tf[i][w]||0)+1})});
+ var df=U.map(function(w){return tf.filter(function(c){return c[w]}).length}),idf=df.map(function(v){return docs.length/v});
+ var t=tf.map(function(c){return U.map(function(w){return c[w]||0})});
+ return{U:U,tf:t,df:df,idf:idf,x:t.map(function(r){return r.map(function(v,j){return v*idf[j]})})}}
+/* head: 단어, rows: [이름, 값들, 1등 표시 여부] */
+function table(box,U,rows){var t=el('table'),h=el('tr');h.appendChild(el('th','',''));U.forEach(function(w){h.appendChild(el('th','',w))});t.appendChild(h);
+ rows.forEach(function(r){var tr=el('tr');tr.appendChild(el('th','',r[0]));var m=Math.max.apply(null,r[1]);r[1].forEach(function(v){var td=el('td',r[2]&&v===m?'hi':'');if(typeof v==='object')td.appendChild(v);else td.textContent=fmt(v);tr.appendChild(td)});t.appendChild(tr)});
+ box.textContent='';box.appendChild(t)}
+
+/* 예제: "어절/사전형", 사전형이 없으면 계산에서 제외 */
+var EX=['우리/우리 동아리는/동아리 기타/기타 동아리!/동아리 우리/우리 기타/기타 소리로 공연하자,/공연 우리랑./우리',
+ '우리/우리 동아리는/동아리 빵/빵 동아리!/동아리 우리/우리 오븐에서/오븐 빵이/빵 나오면 우리/우리 행복해.',
+ '우리/우리 동아리는/동아리 코딩/코딩 동아리!/동아리 우리/우리 손으로 코딩해서/코딩 우리/우리 앱/앱 만들자.'];
+var NAME=['밴드부','제빵부','코딩부'];
+var exDocs=EX.map(function(s,i){var p=el('div','paper'),w=el('div','words');p.append(el('h3','',NAME[i]),w);$('docs').appendChild(p);
+ return s.split(' ').map(function(t){var a=t.split('/');w.appendChild(el('span',a[1]?'w':'s',a[0]));return a[1]}).filter(Boolean)});
+var E=analyze(exDocs);
+table($('tfT'),E.U,E.tf.map(function(r,i){return[NAME[i],r]}));
+
+function step(n,names,answers){var box=$('s'+n),inputs=[];
+ var rows=answers.map(function(r,i){return[names[i],r.map(function(a,j){if(n===2&&!E.tf[i][j]){return 0}var x=el('input');x.inputMode='decimal';x.setAttribute('aria-label',names[i]+' '+E.U[j]);inputs.push([x,a]);return x})]});
+ table(box.querySelector('.scroll'),E.U,rows);
+ var b=el('button','btn main','확인하기'),m=el('div','msg hide');box.append(el('p'),b,m);
+ b.onclick=function(){var wrong=0;inputs.forEach(function(p){var ok=p[0].value.trim()!==''&&Number(p[0].value)===p[1];p[0].className=ok?'good':'bad';if(!ok)wrong++});
+  m.classList.remove('hide');m.textContent=wrong?'빨간 칸 '+wrong+'개를 다시 확인해 보세요.':n<2?'정답! 다음 계단이 열렸어요.':'모두 정답! ③ 비교하기로 가 보세요.';
+  if(!wrong&&n<2)$('s'+(n+1)).classList.remove('hide')}}
+step(0,['DF'],[E.df]);step(1,['IDF'],[E.idf]);step(2,NAME,E.x);
+
+function bars(box,U,vals){var m=Math.max.apply(null,vals);U.map(function(w,j){return[w,vals[j]]}).filter(function(p){return p[1]}).sort(function(a,b){return b[1]-a[1]}).forEach(function(p){
+ var d=el('div','bar'+(p[1]===m?' top1':'')),i=el('i'),t=el('span');i.style.width=p[1]/m*100+'%';t.appendChild(i);d.append(el('span','',p[0]),t,el('b','',fmt(p[1])));box.appendChild(d)})}
+NAME.forEach(function(n,i){var g=el('div','three');g.style.marginBottom='16px';[['TF',E.tf],['TF-IDF',E.x]].forEach(function(k){var p=el('div','paper');p.appendChild(el('h3','',n+' · '+k[0]));bars(p,E.U,k[1][i]);g.appendChild(p)});$('cmp').appendChild(g)});
+
+/* ④ 직접 입력 */
+var JOSA=['에서는','으로는','이랑','에서','으로','에는','까지','부터','처럼','하고','랑','은','는','이','가','을','를','에','의','도','와','과','로','만'];
+var STOP=['정말','너무','아주','조금','그리고','그래서','하지만','그런데','더','잘','수','것'];
+function auto(s){return s.split(/\s+/).map(function(w){w=w.replace(/[^0-9A-Za-z가-힣]/g,'');
+ for(var i=0;i<JOSA.length;i++){var j=JOSA[i];if(w.length>=j.length+2&&w.slice(-j.length)===j)return w.slice(0,-j.length)}return w}).filter(function(w){return w&&STOP.indexOf(w)<0})}
+function areas(){return[].slice.call($('mine').querySelectorAll('textarea'))}
+function reset(){$('edit').classList.add('hide');$('out').textContent=''}
+function addDoc(v){var n=areas().length;if(n>=5)return;var d=el('div','doc'),l=el('label','','글 '+(n+1)),t=el('textarea');t.rows=2;t.maxLength=300;t.value=v||'';t.oninput=reset;l.appendChild(t);d.appendChild(l);$('mine').appendChild(d);if(n===4)$('add').disabled=true}
+addDoc();addDoc();addDoc();
+$('add').onclick=function(){addDoc();reset()};
+$('ex').onclick=function(){var x=['급식에 마라탕이 나왔다. 급식 줄이 길었지만 마라탕은 최고!','급식에 돈가스가 나왔다. 바삭한 돈가스 때문에 급식 시간이 행복했다.','급식에 비빔밥이 나왔다. 나물 가득 비빔밥으로 급식 끝!'];while(areas().length<3)addDoc();areas().forEach(function(t,i){t.value=x[i]||''});reset()};
+$('split').onclick=function(){$('toks').textContent='';$('out').textContent='';var n=0;areas().forEach(function(t,i){if(!t.value.trim())return;n++;var l=el('label','','글 '+(i+1)+'의 단어'),a=el('textarea');a.rows=2;a.value=auto(t.value).join(' ');a.dataset.no=i+1;a.oninput=function(){$('out').textContent=''};l.appendChild(a);$('toks').appendChild(l)});
+ $('edit').classList.toggle('hide',n<2);if(n<2)$('out').appendChild(el('div','msg','글을 2개 이상 써 주세요.'))};
+$('calc').onclick=function(){var o=$('out');o.textContent='';var a=[].slice.call($('toks').querySelectorAll('textarea')),docs=a.map(function(t){return t.value.split(/[\s,]+/).filter(Boolean)});
+ if(docs.some(function(d){return !d.length}))return o.appendChild(el('div','msg','단어가 비어 있는 글이 있어요.'));
+ var R=analyze(docs),names=a.map(function(t){return'글 '+t.dataset.no});
+ function card(title,rows){var p=el('div','paper'),s=el('div','scroll');p.append(el('h3','',title),s);table(s,R.U,rows);o.appendChild(p)}
+ card('TF',R.tf.map(function(r,i){return[names[i],r,true]}));
+ card('DF와 IDF (전체 문서 수 '+docs.length+')',[['DF',R.df],['IDF',R.idf]]);
+ card('TF-IDF',R.x.map(function(r,i){return[names[i],r,true]}));
+ var p=el('div','paper');p.appendChild(el('h3','','1등 단어 비교'));
+ function top(r){var m=Math.max.apply(null,r),w=R.U.filter(function(_,j){return r[j]===m});return w.slice(0,4).join(', ')+(w.length>4?' 외 '+(w.length-4)+'개':'')+' ('+fmt(m)+')'}
+ names.forEach(function(n,i){p.appendChild(el('p','',n+' : 빈도수 1등 '+top(R.tf[i])+' → TF-IDF 1등 '+top(R.x[i])))});o.appendChild(p)};
+
+document.querySelectorAll('textarea[data-k]').forEach(function(t){var k='tfidf-'+t.dataset.k;try{t.value=localStorage.getItem(k)||''}catch(e){}t.oninput=function(){try{localStorage.setItem(k,t.value)}catch(e){}}});
+show(0);
+</script>
+</body>
+</html>
