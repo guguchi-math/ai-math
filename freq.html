@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단어 영수증 · 빈도수 벡터 · 9차시</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4efe3;--paper:#fffdf7;--ink:#22302a;--mute:#6d766f;--line:#d9d0bc;--green:#1f5c46;--red:#d9502b;--yellow:#f2b632}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all}
+.top{background:var(--green);color:#fff;padding:18px max(16px,calc(50% - 530px)) 0}
+.top a{color:#fff;font-size:14px;opacity:.85}
+h1,h2,h3{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;margin:0;line-height:1.3}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:26px}h3{font-size:20px}
+.tabs{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+.tabs button{border:0;border-radius:14px 14px 0 0;background:#ffffff26;color:#fff;padding:10px 18px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:1092px;margin:0 auto;padding:24px 16px 60px}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+button:disabled{cursor:default}
+.lead{margin:4px 0 18px;color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 330px;gap:22px;align-items:start}
+@media(max-width:780px){.split{grid-template-columns:1fr}}
+.paper{background:var(--paper);border:1.5px solid var(--line);border-radius:6px;padding:20px 22px;box-shadow:5px 5px 0 #0000000d;margin-bottom:18px}
+.words{display:flex;flex-wrap:wrap;gap:8px 6px;margin-top:10px;align-items:center}
+.w{border:0;border-bottom:3px solid var(--yellow);background:#f2b63222;padding:2px 8px;border-radius:5px 5px 0 0}
+.w.done{background:var(--green);border-color:var(--green);color:#fff}
+.s{color:#a9a99c;padding:2px 2px}
+.receipt{background:#fff;font-variant-numeric:tabular-nums;padding:18px 18px 26px;position:sticky;top:12px;box-shadow:0 6px 18px #0002;
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.receipt h3{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:8px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.row b{color:var(--red)}
+.tally{flex:1;text-align:right;letter-spacing:2px;color:var(--mute)}
+.vec{border-top:2px dashed var(--line);margin-top:10px;padding-top:10px;font-size:19px;text-align:center}
+.btn{border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:7px 18px;box-shadow:2px 3px 0 var(--ink)}
+.btn.main{background:var(--red);color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btn.ok{background:var(--green);color:#fff}.btn.no{background:#e8e2d3;text-decoration:line-through}
+.msg{border-left:6px solid var(--red);background:#d9502b12;padding:10px 14px;margin-top:12px}
+.hide{display:none!important}
+.bars{margin-top:12px}
+.bar{display:grid;grid-template-columns:110px 1fr 30px;gap:8px;align-items:center;margin:5px 0}
+.bar i{display:block;height:18px;background:var(--green);border-radius:0 9px 9px 0}
+.bar.top1 i{background:var(--red)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.three .paper{margin:0}
+input{font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;width:150px;margin-right:12px}
+select,textarea{font:inherit;border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:8px;width:100%}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 13px}
+.chip[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);font-weight:700}
+.chip.cut{text-decoration:line-through;color:#aaa;background:#eee}
+.next{text-align:right;margin-top:24px}
+</style>
+</head>
+<body>
+<header class="top">
+ <a href="index.html">← 인공지능 수학 수업</a>
+ <h1>단어 영수증</h1>
+ <div>9차시 · 텍스트를 빈도수 벡터로</div>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<main>
+
+<section data-t="① 세어 보기">
+ <h2>단어를 눌러 영수증에 찍어 보세요</h2>
+ <p class="lead">노란 밑줄 단어를 하나씩 누릅니다. 흐린 글자는 미리 걸러 둔 불용어예요.</p>
+ <div class="split"><div>
+  <div class="paper"><h3>분식집 후기 A</h3><div class="words" id="tA"></div></div>
+  <div class="paper"><h3>분식집 후기 B</h3><div class="words" id="tB"></div></div>
+  <div class="paper hide" id="q1">
+   <h3>두 벡터를 비교해 봅시다</h3>
+   <p>지난 시간의 <b>원-핫 벡터</b>(있으면 1, 없으면 0)로 바꾸면 두 후기는?</p>
+   <div class="opts" data-ans="0" data-why="q1w"><button class="btn">완전히 같다</button><button class="btn">서로 다르다</button></div>
+   <div class="msg hide" id="q1w">원-핫: A = (1,1,1,1,1), B = (1,1,1,1,1). <b>빈도수 벡터는</b> A = <span id="va"></span>, B = <span id="vb"></span>.<br>A는 <b>"맛있다"</b>를, B는 <b>"비싸다"</b>를 강조한 글이라는 차이가 숫자에 남았어요.</div>
+  </div>
+ </div>
+ <div><div class="receipt"><h3>후기 A 영수증</h3><div id="rA"></div></div><br><div class="receipt" style="position:static"><h3>후기 B 영수증</h3><div id="rB"></div></div></div></div>
+</section>
+
+<section data-t="② 주제 맞히기">
+ <h2>글을 안 보고 주제를 맞혀 보세요</h2>
+ <p class="lead">어떤 글의 빈도수 벡터만 공개합니다. 무엇에 관한 글일까요?</p>
+ <div class="paper"><div class="bars" id="b2"></div>
+  <div class="opts" data-ans="1" data-why="q2w"><button class="btn">학교 급식 개선</button><button class="btn">스마트폰과 잠</button><button class="btn">독서 동아리 모집</button><button class="btn">교실 환기</button></div>
+  <div class="msg hide" id="q2w">많이 나온 단어만 봐도 주제가 보였어요. 이것이 빈도수 벡터의 <b>힘</b>입니다.<div class="words" id="t2"></div></div>
+ </div>
+ <p><b>그렇다면, 가장 많이 나온 단어는 언제나 핵심 단어일까요?</b></p>
+</section>
+
+<section data-t="③ 함정 1 · 안내 방송">
+ <h2>이 방송에서 꼭 기억해야 할 단어는?</h2>
+ <p class="lead">글을 읽고, 여러분이 생각하는 핵심 단어를 2개 고르세요.</p>
+ <div class="paper" id="notice">학생 여러분, 안녕하세요. 학생 안전을 위해 안내합니다. 내일은 태풍 때문에 학생 등교가 없습니다. 학생들은 집에서 온라인 수업을 듣습니다. 학생회 회의는 연기합니다. 학생 여러분의 협조 바랍니다.</div>
+ <div class="opts" id="pick"></div>
+ <button class="btn main" id="go3">컴퓨터의 선택과 비교하기</button>
+ <div class="hide" id="r3">
+  <div class="paper" style="margin-top:18px"><h3>컴퓨터가 센 빈도수</h3><div class="bars" id="b3"></div></div>
+  <div class="msg" id="m3"></div>
+ </div>
+</section>
+
+<section data-t="④ 함정 2 · 동아리">
+ <h2>빈도수만 보고 동아리를 찾아라</h2>
+ <p class="lead">세 동아리 홍보글의 '많이 나온 단어 TOP 3'입니다. 밴드부, 제빵부, 코딩부 중 어디일까요?</p>
+ <div class="three" id="clubs"></div>
+ <p><button class="btn main" id="go4">단서가 부족해요! 전체 단어 보기</button></p>
+ <div class="paper hide" id="cut">
+  <h3>작전: 도움이 안 되는 단어를 지워 보세요</h3>
+  <p>누르면 세 글 모두에서 지워지고, 위의 TOP 3가 바뀝니다.</p>
+  <div class="opts" id="allw"></div>
+  <div class="msg hide" id="m4">이제 구별되죠? <b>모든 글에 똑같이 많이 나오는 단어</b>는 많이 나와도 그 글만의 핵심이 아니었어요.</div>
+ </div>
+</section>
+
+<section data-t="⑤ 정리">
+ <h2>오늘의 발견을 적어 보세요</h2>
+ <div class="paper"><p>1. 원-핫 벡터에서는 안 보였지만 빈도수 벡터에서 보인 것은?</p><textarea rows="2" data-k="m1"></textarea>
+ <p>2. 많이 나왔는데 핵심이 아니었던 단어와 그 이유는?</p><textarea rows="2" data-k="m2"></textarea>
+ <p>3. 컴퓨터가 핵심 단어를 잘 찾으려면 무엇을 더 따져야 할까?</p><textarea rows="2" data-k="m3"></textarea></div>
+ <form class="paper" id="send">
+  <h3>선생님께 제출하기</h3>
+  <p><label>학번 <input id="sid" required maxlength="10" inputmode="numeric"></label> <label>이름 <input id="sname" required maxlength="20"></label></p>
+  <p class="lead">③에서 고른 단어와 위의 답 3개가 함께 제출됩니다.</p>
+  <button class="btn main" id="sbtn">제출하기</button>
+  <div class="msg hide" id="smsg" role="status"></div>
+ </form>
+ <div class="three">
+  <div class="paper"><h3>알 수 있는 것</h3>각 단어가 몇 번 나왔는지, 글이 무엇을 반복해 말하는지</div>
+  <div class="paper"><h3>알기 어려운 것</h3>많이 나온 단어가 정말 중요한지, 단어의 순서와 문맥</div>
+  <div class="paper"><h3>다음 시간</h3>흔한 단어의 점수를 낮추는 방법, <b>TF-IDF</b></div>
+ </div>
+</section>
+<div class="next"><button class="btn main" id="next">다음 단계 →</button></div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+/* "어절/사전형" 형식. 사전형이 없는 어절은 불용어 */
+function parse(s){return s.split(' ').map(function(t){var p=t.split('/');return{w:p[0],k:p[1]}})}
+function count(a){var c={};a.forEach(function(o){if(o.k)c[o.k]=(c[o.k]||0)+1});return c}
+
+var sec=[].slice.call(document.querySelectorAll('section')),cur=0;
+function show(i){cur=i;sec.forEach(function(s,j){s.classList.toggle('hide',i!==j);$('tabs').children[j].setAttribute('aria-selected',i===j)});$('next').classList.toggle('hide',i===sec.length-1);window.scrollTo(0,0)}
+sec.forEach(function(s,i){var b=el('button','',s.dataset.t);b.setAttribute('role','tab');b.onclick=function(){show(i)};$('tabs').appendChild(b)});
+$('next').onclick=function(){show(cur+1)};
+
+document.querySelectorAll('.opts[data-ans]').forEach(function(box){[].forEach.call(box.children,function(b,i){b.onclick=function(){
+ if(i==box.dataset.ans){b.classList.add('ok');$(box.dataset.why).classList.remove('hide')}else b.classList.add('no')}})});
+
+/* ① */
+var U=['떡볶이','국물','튀김','맛있다','비싸다'];
+var R={A:parse('떡볶이/떡볶이 맛있다!/맛있다 국물도/국물 맛있다./맛있다 튀김까지/튀김 맛있다./맛있다 가격은 조금 비싸다./비싸다'),
+       B:parse('떡볶이/떡볶이 비싸다./비싸다 튀김도/튀김 비싸다./비싸다 국물/국물 추가도 비싸다./비싸다 맛있다./맛있다 그래도 비싸다./비싸다')};
+var got={A:{},B:{}},left={};
+function vec(c){return '('+U.map(function(u){return c[u]||0}).join(', ')+')'}
+function receipt(n){var r=$('r'+n);r.textContent='';U.forEach(function(u){var v=got[n][u]||0,d=el('div','row');d.append(el('span','',u),el('span','tally',new Array(v+1).join('|')),el('b','',v));r.appendChild(d)});
+ r.appendChild(el('div','vec',(n==='A'?'a':'b')+' = '+vec(got[n])))}
+['A','B'].forEach(function(n){left[n]=R[n].filter(function(o){return o.k}).length;R[n].forEach(function(o){
+ if(!o.k){$('t'+n).appendChild(el('span','s',o.w));return}
+ var b=el('button','w',o.w);b.onclick=function(){b.disabled=true;b.classList.add('done');got[n][o.k]=(got[n][o.k]||0)+1;left[n]--;receipt(n);
+  if(!left.A&&!left.B){$('va').textContent=vec(got.A);$('vb').textContent=vec(got.B);$('q1').classList.remove('hide')}};$('t'+n).appendChild(b)});receipt(n)});
+
+function bars(box,c,n){box.textContent='';var a=Object.keys(c).sort(function(x,y){return c[y]-c[x]}).slice(0,n),m=c[a[0]];a.forEach(function(k){var d=el('div','bar'+(c[k]===m?' top1':'')),i=el('i');i.style.width=c[k]/m*100+'%';var t=el('span');t.appendChild(i);d.append(el('span','',k),t,el('b','',c[k]));box.appendChild(d)})}
+
+/* ② */
+var S=parse('스마트폰을/스마트폰 늦게까지 보면 잠이/잠 늦어진다. 잠이/잠 부족하면/부족하다 수업에/수업 집중하기/집중 어렵다. 화면/화면 빛은/빛 잠을/잠 방해한다./방해하다 자기 전에는 스마트폰을/스마트폰 멀리 두자. 잠은/잠 기억에도/기억 중요하다. 스마트폰/스마트폰 대신 책을/책 읽으면 잠들기/잠 쉽다.');
+bars($('b2'),count(S),7);
+S.forEach(function(o){$('t2').appendChild(el('span',o.k==='잠'||o.k==='스마트폰'?'w':'',o.w))});
+
+/* ③ */
+var N=parse('학생/학생 여러분,/여러분 안녕하세요. 학생/학생 안전을/안전 위해 안내합니다. 내일은/내일 태풍/태풍 때문에 학생/학생 등교가/등교 없습니다./없다 학생들은/학생 집에서/집 온라인/온라인 수업을/수업 듣습니다. 학생회/학생회 회의는/회의 연기합니다./연기 학생/학생 여러분의/여러분 협조/협조 바랍니다.');
+var picks=[];
+['학생','여러분','안전','내일','태풍','등교','없다','온라인','회의','협조'].forEach(function(w){var b=el('button','chip',w);b.setAttribute('aria-pressed','false');b.onclick=function(){var i=picks.indexOf(w);if(i>=0)picks.splice(i,1);else if(picks.length<2)picks.push(w);else return;b.setAttribute('aria-pressed',i<0)};$('pick').appendChild(b)});
+$('go3').onclick=function(){var c=count(N);bars($('b3'),c,7);$('r3').classList.remove('hide');
+ $('m3').textContent='컴퓨터의 1등은 "학생"('+c['학생']+'번), 여러분의 선택은 '+(picks.length?picks.map(function(w){return '"'+w+'"('+c[w]+'번)'}).join(', '):'(아직 없음)')+'. "학생"을 지워도 방송의 뜻은 거의 그대로지만, 한 번 나온 "태풍"이나 "등교"를 놓치면 내일 학교에 갈 수도 있어요!'};
+
+/* ④ 세 글의 공통 단어 빈도는 일부러 같게 맞춤 */
+var C=[
+ {ans:'제빵부',t:'우리 동아리는 함께 활동하는 동아리! 우리 활동은 반죽하고 오븐에 굽기, 우리 목표는 맛있는 빵. 동아리 활동이 처음이어도 우리가 도와줄게.',c:{'우리':4,'동아리':3,'활동':3,'반죽':1,'오븐':1,'굽다':1,'빵':1}},
+ {ans:'코딩부',t:'우리 동아리는 함께 활동하는 동아리! 우리 활동은 파이썬 코딩과 앱 제작, 우리 목표는 게임 출시. 동아리 활동이 처음이어도 우리가 도와줄게.',c:{'우리':4,'동아리':3,'활동':3,'파이썬':1,'코딩':1,'앱':1,'게임':1}},
+ {ans:'밴드부',t:'우리 동아리는 함께 활동하는 동아리! 우리 활동은 기타와 드럼 연주, 우리 목표는 축제 공연. 동아리 활동이 처음이어도 우리가 도와줄게.',c:{'우리':4,'동아리':3,'활동':3,'기타':1,'드럼':1,'연주':1,'공연':1}}];
+var cut={},full=false;
+function clubs(){C.forEach(function(x,i){var a=Object.keys(x.c).filter(function(k){return !cut[k]}).sort(function(p,q){return x.c[q]-x.c[p]}).slice(0,3);
+ x.top.textContent='';a.forEach(function(k){var d=el('div','row');d.append(el('span','',k),el('b','',x.c[k]+'번'));x.top.appendChild(d)});x.txt.classList.toggle('hide',!full)})}
+C.forEach(function(x,i){var p=el('div','paper');p.appendChild(el('h3','','동아리 '+'가나다'[i]));x.top=el('div');var s=el('select');['어느 동아리일까?','밴드부','제빵부','코딩부','알 수 없다'].forEach(function(o){s.appendChild(el('option','',o))});
+ var r=el('div');s.onchange=function(){r.textContent=s.value===x.ans?(full?'정답!':'맞았지만, 근거가 TOP 3에 있었나요? 운이었을 수도!'):s.value==='알 수 없다'?(full?'아래 글을 읽어 보세요.':'맞아요, 이 정보로는 알 수 없어요.'):'다시 생각해 보세요.'};
+ x.txt=el('p','lead hide',x.t);p.append(x.top,s,r,x.txt);$('clubs').appendChild(p)});
+var all={};C.forEach(function(x){for(var k in x.c)all[k]=1});
+Object.keys(all).forEach(function(k){var b=el('button','chip',k);b.onclick=function(){cut[k]=!cut[k];b.classList.toggle('cut',cut[k]);clubs();$('m4').classList.toggle('hide',!(cut['우리']&&cut['동아리']&&cut['활동']))};$('allw').appendChild(b)});
+$('go4').onclick=function(){full=true;$('cut').classList.remove('hide');$('go4').classList.add('hide');clubs()};
+clubs();
+
+document.querySelectorAll('textarea[data-k]').forEach(function(t){var k='freq-'+t.dataset.k;try{t.value=localStorage.getItem(k)||''}catch(e){}t.oninput=function(){try{localStorage.setItem(k,t.value)}catch(e){}}});
+/* 선생님의 Apps Script 웹 앱 주소를 따옴표 안에 붙여 넣으세요 */
+var SUBMIT_URL='https://script.google.com/macros/s/AKfycbzs-EVge0LvxaCS2hwwDdUz0loZmsboCr5XqPcK8TQOQtLxB_2vT-Njl2WRQ7NYg6DXPw/exec';
+function say(t){$('smsg').textContent=t;$('smsg').classList.remove('hide')}
+$('send').onsubmit=function(e){e.preventDefault();
+ var a=[].map.call(document.querySelectorAll('textarea[data-k]'),function(t){return t.value.trim()});
+ if(a.some(function(v){return !v}))return say('답 3개를 모두 적은 뒤 제출해 주세요.');
+ if(!SUBMIT_URL)return say('아직 제출 주소가 연결되지 않았어요. 선생님께 알려 주세요.');
+ $('sbtn').disabled=true;say('제출하는 중…');
+ fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify({id:$('sid').value.trim(),name:$('sname').value.trim(),picks:picks.join(', '),a1:a[0],a2:a[1],a3:a[2]})})
+ .then(function(r){return r.json()}).then(function(r){if(!r.ok)throw 0;say('제출 완료! 수고했어요.');['m1','m2','m3'].forEach(function(k){try{localStorage.removeItem('freq-'+k)}catch(e){}})})
+ .catch(function(){$('sbtn').disabled=false;say('제출을 확인하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.')})};
+show(0);
+</script>
+</body>
+</html>
