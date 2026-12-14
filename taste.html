@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>취향 짝꿍 · 유클리드 거리와 코사인 유사도 · 12차시</title>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2a2233;--mute:#6f6778;--bg:#fbf6ee;--card:#fff;--line:#e4dacb;--wine:#4b2142;--eu:#0f766e;--co:#c2410c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all}
+header{background:var(--wine);color:#fff;padding:26px 16px 0}
+.w{max-width:820px;margin:0 auto}
+header a{color:#e8d7e4;font-size:14px}
+h1{font:400 42px/1.2 "Do Hyeon","Gowun Dodum",sans-serif;margin:6px 0 0}
+h3{margin:22px 0 4px;font:400 21px/1.35 "Do Hyeon","Gowun Dodum",sans-serif}
+h2{font:400 25px/1.35 "Do Hyeon","Gowun Dodum",sans-serif;margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin-top:18px;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 14px}
+.tabs button{border:0;border-radius:14px 14px 0 0;background:#ffffff26;color:#fff;padding:10px 18px}
+.tabs button.on{background:var(--bg);color:var(--wine);font-weight:700}
+main{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:18px}
+input,select,textarea{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;max-width:100%}
+textarea{width:100%;resize:vertical;margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:center}
+th,td{border:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+th{background:#f4ecdf;font-weight:700}
+td input{width:7.5em;text-align:center}
+tr.me td{background:#4b214212}
+.opt button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.opt,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.eu{color:var(--eu);font-weight:700}.co{color:var(--co);font-weight:700}
+.f{background:#f7f1e7;border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px}
+.go{background:var(--wine);color:#fff;border-color:var(--wine);margin-top:12px}
+.fb{margin:8px 0 0;font-weight:700}.ok{color:#15803d}.no{color:#b91c1c}
+input.ok{border-color:#15803d;background:#eefaf1}input.no{border-color:#b91c1c;background:#fdeeee}
+svg{display:block;width:100%;max-width:420px;margin:8px auto;height:auto}
+label.q{display:block;margin-top:14px;font-weight:700}
+.note{color:var(--mute);font-size:14px}
+.names input{width:7em}
+.movies input{width:6em;padding:4px 6px}#rate th,#rate td{padding:5px 3px}.names input{width:5.5em!important}#rate select{padding:4px}
+@media print{header .tabs,header a,button,.noprint{display:none!important}header{background:none;color:var(--ink);padding:0}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <a href="index.html">← 인공지능 수학 수업</a>
+ <h1>취향 짝꿍</h1>
+ <div>12차시 · 나와 영화 취향이 비슷한 사람은 누구일까?</div>
+ <div class="tabs"><button id="t1" class="on">① 연습: 민지의 짝꿍</button><button id="t2">② 실전: 우리의 짝꿍</button></div>
+</div></header>
+<main>
+<p class="row"><label>학번·이름 <input id="who" placeholder="30101 홍길동"></label></p>
+
+<div id="p1">
+<section>
+ <h2>1. 감으로 먼저 골라 보기</h2>
+ <p>민지는 영화4, 영화5를 아직 안 봤어요. 누구의 취향이 민지와 가장 비슷할까요?</p>
+ <div class="scroll"><table id="demo"></table></div>
+ <p class="opt" data-pick="guess"><button>서준</button><button>지우</button><button>하윤</button></p>
+</section>
+<section>
+ <h2>2. 화살표로 그려 보기</h2>
+ <p>영화1, 2, 3의 점수를 세 축에 놓으면 한 사람의 취향이 화살표 하나(3차원 벡터)가 돼요. 민지는 (4, 2, 4)예요.<br>그래프를 <b>끌어서 돌려</b> 보세요. 점선은 바닥에서의 높이예요.</p>
+ <div id="g3"></div>
+ <p class="row noprint"><button id="v3">처음 각도로</button><label>좌우 <input type="range" id="yaw" min="-180" max="180"></label><label>위아래 <input type="range" id="pitch" min="0" max="90"></label></p>
+ <p class="row noprint"><label><input type="checkbox" id="lines"> 민지와 끝점 사이의 거리 보기</label></p>
+ <label class="q">끝점이 민지와 가장 가까운 사람은?</label><p class="opt" data-pick="near" data-ans="지우"><button>서준</button><button>지우</button><button>하윤</button></p>
+ <label class="q">어느 각도로 돌려도 민지의 화살표와 한 직선에 있는 사람은?</label><p class="opt" data-pick="line3" data-ans="서준"><button>서준</button><button>지우</button><button>하윤</button></p>
+</section>
+<section>
+ <h2>3. 둘 다 본 영화 1~3으로 계산하기</h2>
+ <div class="f"><span class="eu">유클리드 거리</span> d = √{(a₁−b₁)² + (a₂−b₂)² + (a₃−b₃)²} → <b>작을수록</b> 비슷<br>
+ <span class="co">코사인 유사도</span> cos θ = (a·b) ÷ (|a|×|b|) → <b>1에 가까울수록</b> 비슷</div>
+ <p class="note">√3처럼 써도 되고, 소수라면 거리는 둘째 자리, 코사인 유사도는 셋째 자리까지 써요.</p>
+ <div class="scroll"><table id="c1"></table></div>
+ <button class="go" id="chk1">계산 확인</button><p class="fb" id="f1"></p>
+</section>
+<section>
+ <h2>4. 영화 추천하기</h2>
+ <p>규칙: 짝꿍이 가장 높게 평가한, <b>민지가 안 본 영화</b>를 추천해요.</p>
+ <p class="row"><span class="eu">유클리드 거리</span> 짝꿍 <select id="eb"></select> 추천 <select id="em"></select></p>
+ <p class="row"><span class="co">코사인 유사도</span> 짝꿍 <select id="cb"></select> 추천 <select id="cm"></select></p>
+ <button class="go" id="chk2">추천 확인</button><p class="fb" id="f2"></p>
+</section>
+<section>
+ <h2>5. 생각해 보기</h2>
+ <label class="q" for="a1">민지가 안 본 영화에 0점을 넣고 계산하면 왜 안 될까?</label><textarea id="a1" rows="3"></textarea>
+ <label class="q" for="a2">서준이 준 3점은 낮은 점수일까? 서준의 다른 점수와 비교해 써 보자.</label><textarea id="a2" rows="3"></textarea>
+ <label class="q" for="a3">내가 추천 알고리즘을 만든다면 어느 방법을 쓸까? 그 까닭은?</label><textarea id="a3" rows="4"></textarea>
+ <label class="q" for="a4">함께 본 영화가 10편이면 벡터는 몇 차원일까? 그림으로 못 그려도 유사도를 구할 수 있을까?</label><textarea id="a4" rows="3"></textarea>
+</section>
+</div>
+
+<div id="p2" hidden>
+<section>
+ <h2>1. 영화 정하고 평점 모으기</h2>
+ <p><b>공통 영화</b>는 5명이 모두 본 영화로, <b>추천 후보</b>는 안 본 사람이 있는 영화로 정해요. 점수는 1~5점, 안 봤으면 '안 봄'.</p>
+ <p class="row noprint"><label>공통 영화 <select id="nc"><option>3</option><option>4</option><option>5</option></select>편</label><label>추천 후보 <select id="nm"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>편</label></p>
+ <div class="scroll"><table id="rate"></table></div>
+ <p class="row"><label>나는 누구? <select id="me"></select></label></p>
+ <p class="fb no" id="need"></p>
+</section>
+<section>
+ <h2>2. 화살표로 살펴보기</h2>
+ <p class="row noprint"><label>가로 <select id="gx"></select></label><label>세로 <select id="gy"></select></label></p>
+ <div id="g2"></div>
+</section>
+<section>
+ <h2>3. 나와 친구들의 유사도 계산하기</h2>
+ <div class="f">공통 영화의 점수만 벡터의 성분으로 써요. <span class="eu">거리</span>는 작을수록, <span class="co">코사인 유사도</span>는 1에 가까울수록 비슷해요.</div>
+ <div class="scroll"><table id="c2"></table></div>
+ <button class="go" id="chk3">계산 확인</button><p class="fb" id="f3"></p>
+</section>
+<section>
+ <h2>4. 짝꿍 찾고 추천받기</h2>
+ <p class="row"><span class="eu">유클리드 거리</span> 짝꿍 <select id="eb2"></select> 추천 <select id="em2"></select></p>
+ <p class="row"><span class="co">코사인 유사도</span> 짝꿍 <select id="cb2"></select> 추천 <select id="cm2"></select></p>
+ <p class="note">짝꿍이 가장 높게 평가한, 내가 안 본 후보 영화를 고르세요. 그런 영화가 없으면 '추천할 영화 없음'.</p>
+ <button class="go" id="chk4">확인</button><p class="fb" id="f4"></p>
+</section>
+<section>
+ <h2>5. 해석하기</h2>
+ <label class="q" for="b1">두 방법이 고른 짝꿍은 같은가, 다른가? 왜 그런지 점수를 근거로 설명하자.</label><textarea id="b1" rows="4"></textarea>
+ <label class="q" for="b2">추천받은 영화를 내가 좋아할 것 같은가? 그 까닭은?</label><textarea id="b2" rows="3"></textarea>
+ <label class="q" for="b3">이 추천 방법의 한계와 개선 방법을 한 가지씩 쓰자.</label><textarea id="b3" rows="4"></textarea>
+ <p class="note noprint">다 썼으면 아래 버튼을 눌러 PDF로 저장해 제출해요.</p>
+</section>
+</div>
+<p class="row noprint"><button class="go" id="print">인쇄 / PDF 저장</button><button class="go" id="wipe">처음부터 다시</button></p>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},KEY='taste-v1',D={};
+try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function val(id){return $(id)?$(id).value:''}
+function opts(s,list,first){var keep=D[s.id]!==undefined?D[s.id]:s.value;s.textContent='';(first?[first]:[]).concat(list).forEach(function(x,i){var o=document.createElement('option');o.textContent=x;o.value=first&&i===0?'':x;s.appendChild(o)});s.value=keep;if(s.selectedIndex<0)s.selectedIndex=0}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function dist(a,b){return Math.sqrt(a.reduce(function(s,x,i){return s+(x-b[i])*(x-b[i])},0))}
+function cos(a,b){var d=0,x=0,y=0;a.forEach(function(v,i){d+=v*b[i];x+=v*v;y+=b[i]*b[i]});return d/Math.sqrt(x*y)}
+function num(s){s=String(s).replace(/\s/g,'').replace(/루트/g,'√');if(!s)return NaN;var q=s.split('/');if(q.length===2)return num(q[0])/num(q[1]);
+ var m=s.match(/^(\d*\.?\d*)√\(?(\d+\.?\d*)\)?$/);return m?(m[1]?+m[1]:1)*Math.sqrt(+m[2]):Number(s)}
+function fb(id,ok,msg){var e=$(id);e.className='fb '+(ok?'ok':'no');e.textContent=msg}
+var COL=['#4b2142','#0f766e','#c2410c','#2563eb','#7c6f2b'];
+function graph(box,people,lines,xl,yl){
+ var X=function(v){return 40+v*52},Y=function(v){return 290-v*52},h='<svg viewBox="0 0 370 330" role="img" aria-label="취향 화살표 그래프">';
+ for(var i=0;i<=5;i++)h+='<path d="M'+X(i)+' '+Y(0)+'V'+Y(5)+'M'+X(0)+' '+Y(i)+'H'+X(5)+'" stroke="#e4dacb"/><text x="'+X(i)+'" y="306" font-size="11" text-anchor="middle">'+i+'</text>'+(i?'<text x="30" y="'+(Y(i)+4)+'" font-size="11" text-anchor="middle">'+i+'</text>':'');
+ h+='<text x="170" y="324" font-size="12" text-anchor="middle">'+esc(xl)+' 점수</text><text x="14" y="160" font-size="12" text-anchor="middle" transform="rotate(-90 14 160)">'+esc(yl)+' 점수</text>';
+ var at={};
+ people.forEach(function(p,k){var x=X(p.x),y=Y(p.y),a=Math.atan2(y-Y(0),x-X(0));
+  if(lines&&k)h+='<path d="M'+X(people[0].x)+' '+Y(people[0].y)+'L'+x+' '+y+'" stroke="'+COL[k]+'" stroke-dasharray="4 4" fill="none"/>';
+  h+='<path d="M'+X(0)+' '+Y(0)+'L'+x+' '+y+'" stroke="'+COL[k]+'" stroke-width="'+(k?3:5)+'" opacity="'+(k?.9:.45)+'"/><path d="M'+x+' '+y+'L'+(x-11*Math.cos(a-.45))+' '+(y-11*Math.sin(a-.45))+'L'+(x-11*Math.cos(a+.45))+' '+(y-11*Math.sin(a+.45))+'Z" fill="'+COL[k]+'"/>';
+  var key=p.x+','+p.y;(at[key]=at[key]||[]).push({n:p.n,c:COL[k]})});
+ Object.keys(at).forEach(function(key){var q=key.split(','),x=X(+q[0]),y=Y(+q[1]);at[key].forEach(function(p,i){h+='<text x="'+(x+7)+'" y="'+(y-7-i*14)+'" font-size="13" font-weight="700" fill="'+p.c+'">'+esc(p.n)+' ('+key+')</text>'})});
+ box.innerHTML=h+'</svg>'}
+
+/* ① 연습 */
+var P=[['민지',[4,2,4],['안 봄','안 봄']],['서준',[2,1,2],[3,1]],['지우',[3,3,3],[2,5]],['하윤',[1,5,2],[4,2]]];
+$('demo').innerHTML='<tr><th></th><th>영화1</th><th>영화2</th><th>영화3</th><th>영화4</th><th>영화5</th></tr>'+P.map(function(p,i){return '<tr'+(i?'':' class="me"')+'><th>'+p[0]+'</th><td>'+p[1].concat(p[2]).join('</td><td>')+'</td></tr>'}).join('');
+/* 3차원: 가로=영화1, 안쪽=영화2, 높이=영화3 */
+var yaw=30,pitch=25;
+function g3(){var a=yaw*Math.PI/180,t=pitch*Math.PI/180;
+ function pr(x,y,z){x-=2.5;y-=2.5;z-=2.5;var u=x*Math.cos(a)-y*Math.sin(a),d=x*Math.sin(a)+y*Math.cos(a);return[190+u*42,190-(z*Math.cos(t)+d*Math.sin(t))*42]}
+ function ln(p,q,c,w,ex){var A=pr.apply(null,p),B=pr.apply(null,q);return '<path d="M'+A+'L'+B+'" stroke="'+c+'" stroke-width="'+(w||1)+'" fill="none" '+(ex||'')+'/>'}
+ function tx(p,s,c,dy){var A=pr.apply(null,p);return '<text x="'+(A[0]+6)+'" y="'+(A[1]-6+(dy||0))+'" font-size="13" font-weight="700" fill="'+c+'">'+s+'</text>'}
+ var h='<svg id="s3" viewBox="0 0 400 390" style="touch-action:none;cursor:grab" role="img" aria-label="3차원 취향 화살표. 가로 영화1, 안쪽 영화2, 높이 영화3">';
+ for(var i=0;i<=5;i++)h+=ln([i,0,0],[i,5,0],'#e4dacb')+ln([0,i,0],[5,i,0],'#e4dacb');
+ h+=ln([0,0,0],[5.5,0,0],'#6f6778',1.5)+ln([0,0,0],[0,5.5,0],'#6f6778',1.5)+ln([0,0,0],[0,0,5.5],'#6f6778',1.5)+tx([5.5,0,0],'영화1','#6f6778',16)+tx([0,5.5,0],'영화2','#6f6778')+(pitch<80?tx([0,0,5.5],'영화3','#6f6778'):'');
+ P.forEach(function(p,k){var v=p[1],A=pr(0,0,0),B=pr(v[0],v[1],v[2]),r=Math.atan2(B[1]-A[1],B[0]-A[0]);
+  h+=ln([v[0],v[1],0],v,COL[k],1,'stroke-dasharray="3 3" opacity=".6"');
+  if(k&&$('lines').checked)h+=ln(P[0][1],v,COL[k],1.5,'stroke-dasharray="6 4"');
+  h+='<path d="M'+A+'L'+B+'" stroke="'+COL[k]+'" stroke-width="'+(k?3:6)+'" opacity="'+(k?.95:.4)+'"/><path d="M'+B+'L'+[B[0]-11*Math.cos(r-.45),B[1]-11*Math.sin(r-.45)]+'L'+[B[0]-11*Math.cos(r+.45),B[1]-11*Math.sin(r+.45)]+'Z" fill="'+COL[k]+'"/>'+tx(v,p[0]+' ('+v.join(',')+')',COL[k],k===1?18:0)});
+ $('g3').innerHTML=h+'</svg>';$('yaw').value=yaw;$('pitch').value=pitch}
+function view(y,p){yaw=y;pitch=p;g3()}
+$('v3').onclick=function(){view(30,25)};
+$('yaw').oninput=function(){view(+this.value,pitch)};$('pitch').oninput=function(){view(yaw,+this.value)};
+var drag=null;
+$('g3').onpointerdown=function(e){drag=[e.clientX,e.clientY];this.setPointerCapture(e.pointerId)};
+$('g3').onpointermove=function(e){if(!drag)return;var y=yaw+(e.clientX-drag[0])*.6,p=pitch+(e.clientY-drag[1])*.6;drag=[e.clientX,e.clientY];view(((y+540)%360)-180,Math.max(0,Math.min(90,p)))};
+$('g3').onpointerup=$('g3').onpointercancel=function(){drag=null};
+$('lines').onchange=g3;g3();
+$('c1').innerHTML='<tr><th>민지와 비교</th><th class="eu">유클리드 거리</th><th class="co">코사인 유사도</th></tr>'+P.slice(1).map(function(p,i){return '<tr><th>'+p[0]+'</th><td><input id="d'+i+'" aria-label="'+p[0]+' 거리"></td><td><input id="s'+i+'" aria-label="'+p[0]+' 코사인"></td></tr>'}).join('');
+function grade(input,ans,tol){var ok=Math.abs(num(input.value)-ans)<=tol;input.className=ok?'ok':'no';return ok}
+$('chk1').onclick=function(){var n=0;P.slice(1).forEach(function(p,i){n+=grade($('d'+i),dist(P[0][1],p[1]),.02);n+=grade($('s'+i),cos(P[0][1],p[1]),.0015)});fb('f1',n===6,n===6?'모두 맞았어요! 두 방법이 고르는 짝꿍을 비교해 보세요.':'6칸 중 '+n+'칸 정답. 빨간 칸을 다시 계산해 보세요.')};
+['eb','cb'].forEach(function(i){opts($(i),['서준','지우','하윤'],'선택')});['em','cm'].forEach(function(i){opts($(i),['영화4','영화5'],'선택')});
+$('chk2').onclick=function(){var a=val('eb')==='지우'&&val('em')==='영화5',b=val('cb')==='서준'&&val('cm')==='영화4';
+ fb('f2',a&&b,a&&b?'맞아요! 같은 자료인데 방법에 따라 추천 영화가 달라졌어요.':(a?'':'거리 쪽을 다시 확인해 보세요. ')+(b?'':'코사인 쪽을 다시 확인해 보세요.'))};
+
+/* ② 실전 */
+function names(){return[0,1,2,3,4].map(function(i){return (D['n'+i]||'').trim()||'친구'+(i+1)})}
+function mv(k,i){return (D[k+'t'+i]||'').trim()||(k==='c'?'공통'+(i+1):'후보'+(i+1))}
+function cnt(){return{c:+(D.nc||3),m:+(D.nm||3)}}
+function buildRate(){var n=cnt(),h='<tr><th>이름 \\ 영화</th>',i,p;
+ for(i=0;i<n.c;i++)h+='<th>공통<br><span class="movies"><input id="ct'+i+'" placeholder="영화 제목" aria-label="공통 영화 '+(i+1)+' 제목"></span></th>';
+ for(i=0;i<n.m;i++)h+='<th>후보<br><span class="movies"><input id="mt'+i+'" placeholder="영화 제목" aria-label="후보 영화 '+(i+1)+' 제목"></span></th>';
+ h+='</tr>';
+ for(p=0;p<5;p++){h+='<tr><th class="names"><input id="n'+p+'" placeholder="이름 '+(p+1)+'" aria-label="이름 '+(p+1)+'"></th>';
+  for(i=0;i<n.c;i++)h+='<td><select id="c'+p+'_'+i+'" aria-label="점수"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></td>';
+  for(i=0;i<n.m;i++)h+='<td><select id="m'+p+'_'+i+'" aria-label="점수"><option value="">-</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>안 봄</option></select></td>';
+  h+='</tr>'}
+ $('rate').innerHTML=h;$('rate').querySelectorAll('input,select').forEach(function(e){if(D[e.id]!==undefined)e.value=D[e.id]})}
+function vec(p){var a=[];for(var i=0;i<cnt().c;i++)a.push(+D['c'+p+'_'+i]||0);return a}
+function full(p){return vec(p).every(function(x){return x>0})}
+function me(){return Math.max(0,names().indexOf(val('me')))}
+function others(){return[0,1,2,3,4].filter(function(p){return p!==me()&&full(p)})}
+function refresh(){var N=names(),n=cnt(),i,titles=[];for(i=0;i<n.c;i++)titles.push(mv('c',i));
+ var keep=+(D.meIdx||0);$('me').textContent='';N.forEach(function(x){var o=document.createElement('option');o.textContent=x;$('me').appendChild(o)});$('me').selectedIndex=keep;
+ opts($('gx'),titles);opts($('gy'),titles);if(D.gy===undefined)$('gy').selectedIndex=1;
+ var M=me(),O=others(),ready=full(M)&&O.length>0;
+ $('need').textContent=!full(M)?'먼저 내 공통 영화 점수를 모두 입력하세요.':O.length<4?'공통 영화 점수를 다 넣은 친구만 비교해요. (현재 '+O.length+'명)':'';
+ var xi=Math.max(0,$('gx').selectedIndex),yi=Math.max(0,$('gy').selectedIndex);
+ if(ready)graph($('g2'),[M].concat(O).map(function(p){return{n:N[p],x:vec(p)[xi],y:vec(p)[yi]}}),false,titles[xi],titles[yi]);else $('g2').innerHTML='<p class="note">점수를 입력하면 그래프가 나타나요.</p>';
+ $('c2').innerHTML='<tr><th>나와 비교</th><th>친구의 벡터</th><th class="eu">유클리드 거리</th><th class="co">코사인 유사도</th></tr>'+(ready?O.map(function(p){return '<tr><th>'+esc(N[p])+'</th><td>('+vec(p).join(', ')+')</td><td><input id="x'+p+'" aria-label="거리"></td><td><input id="y'+p+'" aria-label="코사인"></td></tr>'}).join('')+'<tr class="me"><th>나</th><td>('+vec(M).join(', ')+')</td><td>-</td><td>-</td></tr>':'');
+ $('c2').querySelectorAll('input').forEach(function(e){e.value=D[e.id]||''});
+ var cand=[];for(i=0;i<n.m;i++)cand.push(mv('m',i));
+ ['eb2','cb2'].forEach(function(id){opts($(id),O.map(function(p){return N[p]}),'선택')});['em2','cm2'].forEach(function(id){opts($(id),cand.concat(['추천할 영화 없음']),'선택')});
+ ['f3','f4'].forEach(function(id){$(id).textContent=''})}
+$('chk3').onclick=function(){var O=others(),M=me(),n=0;if(!full(M)||!O.length)return fb('f3',false,'평점을 먼저 입력하세요.');
+ O.forEach(function(p){n+=grade($('x'+p),dist(vec(M),vec(p)),.02);n+=grade($('y'+p),cos(vec(M),vec(p)),.0015)});
+ fb('f3',n===O.length*2,n===O.length*2?'모두 맞았어요!':O.length*2+'칸 중 '+n+'칸 정답. 빨간 칸을 다시 계산해 보세요.')};
+/* 동점이면 누구를 골라도 정답 */
+function check(who,movie,score,low){var O=others(),M=me(),N=names(),best=(low?Math.min:Math.max).apply(null,O.map(function(p){return score(vec(M),vec(p))}));
+ var p=O.filter(function(q){return N[q]===who})[0];if(p===undefined||Math.abs(score(vec(M),vec(p))-best)>1e-9)return false;
+ var list=[],top=0,i;for(i=0;i<cnt().m;i++){var s=+D['m'+p+'_'+i];if(D['m'+M+'_'+i]!=='안 봄'||!s)continue;if(s>top){top=s;list=[]}if(s===top)list.push(mv('m',i))}
+ return list.length?list.indexOf(movie)>=0:movie==='추천할 영화 없음'}
+$('chk4').onclick=function(){var M=me();if(!full(M)||!others().length)return fb('f4',false,'평점을 먼저 입력하세요.');
+ for(var i=0;i<cnt().m;i++)if(!D['m'+M+'_'+i])return fb('f4',false,'내 후보 영화 칸을 점수 또는 안 봄으로 모두 채워 주세요.');
+ var a=check(val('eb2'),val('em2'),dist,true),b=check(val('cb2'),val('cm2'),cos,false);
+ fb('f4',a&&b,a&&b?'두 추천 모두 맞았어요. 아래에서 결과를 해석해 보세요.':(a?'':'거리 쪽을 다시 확인해 보세요. ')+(b?'':'코사인 쪽을 다시 확인해 보세요.'))};
+
+/* 저장·탭·고르기 */
+document.querySelectorAll('[data-pick]').forEach(function(g){var k=g.dataset.pick,bs=g.querySelectorAll('button'),out=document.createElement('p');out.className='fb';g.after(out);
+ function show(){bs.forEach(function(b){b.className=b.textContent===D[k]?'on':''});if(!D[k])return;var a=g.dataset.ans;out.className='fb '+(!a||D[k]===a?'ok':'no');out.textContent=!a?'내 예상: '+D[k]+' (계산한 뒤 다시 생각해 봐요)':D[k]===a?'맞아요!':'그래프를 다시 살펴보세요.'}
+ bs.forEach(function(b){b.onclick=function(){D[k]=b.textContent;store();show()}});show()});
+function keepValue(e){var t=e.target;if(!t.id||t.type==='checkbox')return;D[t.id]=t.value;if(t.id==='me'){D.meIdx=t.selectedIndex;['eb2','cb2','em2','cm2'].forEach(function(k){delete D[k]});Object.keys(D).forEach(function(k){if(/^[xy]\d$/.test(k))delete D[k]})}store()}
+document.addEventListener('input',keepValue);
+document.addEventListener('change',function(e){keepValue(e);var id=e.target.id;
+ if(id==='nc'||id==='nm')buildRate();
+ if(/^(nc|nm|me|gx|gy|[nm]\d|ct\d|mt\d|[cm]\d_\d)$/.test(id))refresh()});
+function tab(n){$('p1').hidden=n!==1;$('p2').hidden=n!==2;$('t1').className=n===1?'on':'';$('t2').className=n===2?'on':'';D.tab=n;store()}
+$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};
+$('print').onclick=function(){window.print()};
+$('wipe').onclick=function(){if(this.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}D={};location.reload()}else{this.dataset.sure=1;this.textContent='정말 지울까요? 한 번 더 누르기'}};
+['who','a1','a2','a3','a4','b1','b2','b3','d0','d1','d2','s0','s1','s2','nc','nm','eb','em','cb','cm'].forEach(function(i){if(D[i]!==undefined)$(i).value=D[i]});
+buildRate();refresh();tab(D.tab||1);
+</script>
+</body>
+</html>
