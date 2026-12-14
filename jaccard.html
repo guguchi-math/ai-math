@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>감정 저울 · 자카드 유사도 · 11차시</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1f2228;--mute:#6b7079;--bg:#f4f4f2;--card:#fff;--line:#dcdcd8;--plum:#23262d;--pos:#1463d9;--neg:#e0362c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all}
+.app{display:grid;grid-template-columns:360px 1fr;min-height:100vh}
+aside{background:var(--plum);color:#fff;padding:28px 24px}
+.in{position:sticky;top:24px}
+aside a{color:#d5d8de;font-size:14px}
+h1{font:400 40px/1.2 "Black Han Sans","Gowun Dodum",sans-serif;margin:10px 0 4px}
+h3{margin:0;font-size:17px}
+textarea{width:100%;margin-top:18px;border:0;border-radius:18px;padding:14px;font:inherit;color:#1f2228!important;background:#fff!important;-webkit-text-fill-color:#1f2228;resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:14px;border:1.5px solid #ffffff66;background:transparent;color:#fff;padding:8px 14px}
+#go{width:100%;background:linear-gradient(90deg,#1463d9 50%,#e0362c 50%);border:0;color:#fff;font-weight:700;font-size:18px;padding:12px;margin-top:12px}
+.sub{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px}
+details{margin-top:22px;font-size:14px}summary{cursor:pointer}
+main{padding:28px clamp(16px,4vw,48px);max-width:860px;width:100%}
+.empty{border:2px dashed var(--line);border-radius:24px;padding:60px 20px;text-align:center;color:var(--mute)}
+.total{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.total div{background:var(--card);border-radius:18px;padding:12px;text-align:center}
+.total b{display:block;font:400 34px "Black Han Sans",sans-serif}
+.res{background:var(--card);border-radius:24px;padding:20px 22px;margin-bottom:18px;box-shadow:0 8px 24px #00000012}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.tag{flex:none;border-radius:999px;padding:3px 16px;color:#fff;font-weight:700;background:var(--mute)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.tag.pos{background:var(--pos);color:#fff}.tag.neg{background:var(--neg);color:#fff}
+.scale{display:block;width:100%;max-width:420px;margin:6px auto}
+.scale .beam{transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+.js{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.js div{border-radius:14px;padding:10px 12px;background:var(--bg);font-size:15px}
+.words span{display:inline-block;background:var(--bg);border-radius:8px;padding:0 9px;margin:2px 3px 2px 0}
+.words span.pos{background:#1463d922}.words span.neg{background:#e0362c22}
+@media(max-width:800px){.app{grid-template-columns:1fr}.in{position:static}.js{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.scale .beam{transition:none}}
+#exs:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#exs button{font-size:14px;padding:5px 11px}
+.words button.word{border:1.5px dashed #6b7079;color:var(--ink);border-radius:8px;padding:0 9px;margin:2px 3px 2px 0;background:none}
+.words button.word.pos{color:var(--pos);border-color:var(--pos)}.words button.word.neg{color:var(--neg);border-color:var(--neg)}
+.pick:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.pick button{color:#fff;border:0;background:#6b7079;padding:4px 14px}.pick button.pos{background:var(--pos)}.pick button.neg{background:var(--neg)}
+.hint{margin:0 0 12px;color:var(--mute);font-size:14px}
+.tok{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+main button.t{display:flex;flex-direction:column;align-items:center;color:var(--ink);border:1.5px solid var(--line);background:var(--bg);padding:4px 12px;line-height:1.4}
+main button.t small{color:var(--mute);font-size:12px}main button.t.off{opacity:.55;border-style:dashed}main button.t.off b{text-decoration:line-through}
+main button.next{width:100%;border:0;background:var(--plum);color:#fff;font-weight:700;font-size:18px;padding:12px}
+main button.back{color:var(--ink);border-color:var(--line);background:var(--card);margin-bottom:14px}
+.pick input{font:inherit;color:#1f2228;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:3px 10px;width:10em}
+</style>
+</head>
+<body>
+<div class="app">
+<aside><div class="in">
+ <a href="index.html">← 인공지능 수학 수업</a>
+ <h1>감정 저울</h1>
+ <div>11차시 · 자카드 유사도 감성 분석</div>
+ <textarea id="text" rows="7" maxlength="1500" aria-label="분석할 문장" placeholder="문장을 쓰거나 인터넷에서 복사한 글을 붙여 넣어 보세요."></textarea>
+ <div class="sub"><span id="cnt">0 / 1500</span><span><button id="ex" aria-expanded="false">예시 ▾</button> <button id="clr">지우기</button></span></div>
+ <div id="exs" hidden></div>
+ <button id="go">① 단어로 쪼개기</button>
+ <details><summary>감성 사전 보기</summary><p><b>긍정 P</b><br><span id="P"></span></p><p><b>부정 N</b><br><span id="N"></span></p><div id="mine" hidden><p><b>내가 추가한 단어</b><br><span id="mylist"></span></p><button id="reset">처음 사전으로 되돌리기</button></div><p>사전에 있는 단어로만 판정해요. "친절하지 않아요" 같은 부정 표현은 구별하지 못합니다.</p></details>
+</div></aside>
+<main><div id="out" aria-live="polite"><div class="empty">왼쪽에 문장을 넣고 <b>단어로 쪼개기</b>를 눌러 보세요.</div></div></main>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+var P=['최고','맛집','맛있다','예쁘다','좋다','황홀','멋지다','저렴','친절','깨끗','재미있다','감동','편리','만족','행복','추천','신선','편하다'];
+var N=['불친절','비싸다','나쁘다','맛없다','아깝다','부담','싫다','별로','최악','느리다','더럽다','재미없다','지루','실망','짜증','불편','아쉽다','힘들다'];
+var P0=P.slice(),N0=N.slice(),added={};
+try{added=JSON.parse(localStorage.getItem('jac-words'))||{}}catch(e){}
+function applyWords(){P=P0.slice();N=N0.slice();Object.keys(added).forEach(function(w){(added[w]==='P'?P:N).push(w)});
+ $('P').textContent=P.join(', ');$('N').textContent=N.join(', ');
+ $('mine').hidden=!Object.keys(added).length;$('mylist').textContent=Object.keys(added).map(function(w){return w+'('+(added[w]==='P'?'긍정':'부정')+')'}).join(', ')}
+/* 활용형 → 사전형 (위에서부터 먼저 맞는 것) */
+var FORMS=[['재미있다',/^(재미있|재밌)/],['재미없다',/^재미없/],['감동',/^감동/],['편리',/^편리/],['만족',/^만족/],['행복',/^행복/],['추천',/^추천/],['신선',/^신선/],['편하다',/^(편하|편해|편했|편한|편안)/],['불편',/^불편/],['지루',/^지루/],['실망',/^실망/],['짜증',/^짜증/],['아쉽다',/^(아쉽|아쉬)/],['힘들다',/^(힘들|힘든|힘드)/],['불친절',/^불친절/],['친절',/^친절/],['맛있다',/^맛(있|나|좋)/],['맛없다',/^맛없/],['맛집',/^맛집/],['최고',/^최고/],['최악',/^최악/],['예쁘다',/^(예쁘|예쁜|예뻐|예뻤|예쁩)/],['좋다',/^(좋|좋아)/],['황홀',/^황홀/],['멋지다',/^(멋지|멋진|멋져|멋졌|멋있)/],['저렴',/^저렴/],['깨끗',/^깨끗/],['비싸다',/^(비싸|비싼|비쌌|비쌉)/],['나쁘다',/^(나쁘|나쁜|나빠|나빴|나쁩)/],['아깝다',/^(아깝|아까워|아까웠)/],['부담',/^부담/],['싫다',/^(싫|싫어)/],['별로',/^별로/],['느리다',/^(느리|느린|느려|느렸|느립)/],['더럽다',/^(더럽|더러워|더러웠)/]];
+var JOSA=['에서는','이랑','에게','한테','보다','마다','랑','에서','으로','에는','까지','부터','처럼','은','는','이','가','을','를','에','의','도','와','과','로','만'];
+var STOP=['진짜','완전','되게','그냥','매우','이','그','저','때','거','정말','너무','아주','조금','그리고','그런데','그래서','하지만','더','좀','것','수'];
+/* 사전에 없는 서술어도 기본형(-다)으로. 확실한 어미만 바꾼다 */
+function verb(w){var m;
+ if((m=w.match(/^(.*?)(했|해요|해서|합니다|하고|하게|하는|하지만|하네요|하였)(.*)$/))&&m[1].length)return m[1]+'하다';
+ if((m=w.match(/^(않|없|있|같)(.+)$/)))return m[1]+'다';
+ for(var i=0;i<w.length;i++){var c=w.charCodeAt(i)-44032;if(c<0||c>11171||c%28!==20)continue; /* 받침 ㅆ = 과거형 */
+  var ch=w[i],head=w.slice(0,i);
+  if(ch==='있'||ch==='겠')continue;
+  if(ch==='었'||ch==='았')return head?head+'다':'';
+  var fix={'왔':'오','봤':'보','줬':'주','됐':'되','했':'하','였':'이'}[ch];
+  if(!fix){var L=Math.floor(c/588),V=Math.floor(c%588/28);if(V===6)V=20;else if(V===14)V=13;else if(V===9)V=8;fix=String.fromCharCode(44032+L*588+V*28)}
+  return head+fix+'다'}
+ if((m=w.match(/^(.+?)(습니다|어요|아요|어서|아서|지만|는데|네요|더라고요|더라)$/)))return m[1]+'다';
+ return ''}
+/* 인터넷 글 정리: 주소, 태그, 이모지, ㅋㅋ·ㅠㅠ 같은 것 지우기 */
+function clean(t){return t.replace(/https?:\/\/\S+|www\.\S+|\S+@\S+\.\S+/g,' ').replace(/[#@][0-9A-Za-z가-힣_]+/g,' ').replace(/[ㄱ-ㅎㅏ-ㅣ]+/g,' ').replace(/[^0-9A-Za-z가-힣.,!?…~\n ]/g,' ').replace(/[ \t]+/g,' ')}
+function base(w){w=w.replace(/[^0-9A-Za-z가-힣]/g,'');for(var i=0;i<FORMS.length;i++)if(FORMS[i][1].test(w))return FORMS[i][0];
+ /* 학생이 추가한 단어는 뒤에 어미가 붙어도 같은 단어로 */
+ for(var u in added)if(u.length>=2&&w.indexOf(u)===0)return u;
+ var v=verb(w);if(v)return STOP.indexOf(v)<0?v:'';
+ var m=w.match(/^(.{2,}?)(이었어요|이었다|이에요|이네요|입니다|이야|이네|이다|예요)$/);if(m)w=m[1];
+ for(i=0;i<JOSA.length;i++){var j=JOSA[i];if(w.length>=j.length+2&&w.slice(-j.length)===j)return w.slice(0,-j.length)}return STOP.indexOf(w)<0?w:''}
+function set(a){return a.filter(function(w,i){return w&&a.indexOf(w)===i})}
+function list(s){return set(s.split(/[,\s]+/))}
+function show(a){return a.length?'{ '+a.join(', ')+' }':'∅'}
+function judge(A,D){var i=A.filter(function(w){return D.indexOf(w)>=0}),u=set(A.concat(D));return{i:i,u:u,j:u.length?i.length/u.length:0}}
+
+function count(){$('cnt').textContent=$('text').value.length+' / 1500'}
+var EMPTY=$('out').innerHTML;
+function stale(){$('out').innerHTML=EMPTY}
+$('text').oninput=function(){count();stale()};
+var EXS=[
+ ['급식','오늘 급식은 정말 맛있었다. 후식도 신선해서 좋았다. 다만 줄이 길어서 힘들었다.'],
+ ['음식점','음식이 맛있고 점원이 친절해요. 가격은 비싸고 음식도 느리게 나왔어요. 창가 자리에서 점심을 먹었어요.'],
+ ['영화','배우들 연기가 감동이었어. 결말은 조금 아쉬웠어. 친구에게 추천하고 싶어.'],
+ ['온라인 쇼핑','배송도 만족하고 디자인이 예뻐요. 가격도 저렴해요. 그런데 충전이 불편해요.'],
+ ['게임','새 캐릭터가 멋지다. 업데이트 후에 너무 재미있다. 렉이 심해서 짜증났다.'],
+ ['학교 행사','축제 공연이 최고였다. 부스는 재미없었다. 강당에서 사진을 찍었다.'],
+ ['여행','숙소가 깨끗하고 편안했다. 화장실은 더럽고 별로였다. 바다는 황홀했다.'],
+ ['함정 문장','직원이 친절하지 않아요. 맛있지만 비싸요. 완전 대박이에요.']];
+EXS.forEach(function(x){var b=el('button','',x[0]);b.onclick=function(){$('text').value=x[1];count();stale();$('exs').hidden=true;$('ex').setAttribute('aria-expanded','false')};$('exs').appendChild(b)});
+$('ex').onclick=function(){var h=$('exs').hidden=!$('exs').hidden;$('ex').setAttribute('aria-expanded',!h)};
+$('clr').onclick=function(){$('text').value='';count();stale()};
+/* 왼쪽 접시=긍정, 오른쪽=부정. 값이 큰 쪽이 내려간다 */
+function scale(jp,jn){var d=document.createElement('div'),a=jp===jn?0:(jn>jp?1:-1)*Math.min(14,5+Math.abs(jp-jn)*60);
+ function pan(x,c,t){return '<g transform="translate('+x+' 40)"><g class="beam" style="transform:rotate('+(-a)+'deg)"><path d="M0 0L-30 40M0 0L30 40" stroke="#6b7079" fill="none"/><path d="M-36 40Q0 70 36 40Z" fill="'+c+'"/><text y="33" text-anchor="middle" font-size="13" fill="#1f2228">'+t+'</text></g></g>'}
+ d.innerHTML='<svg class="scale" viewBox="0 0 320 150" role="img" aria-label="긍정 '+jp.toFixed(3)+', 부정 '+jn.toFixed(3)+' 저울"><path d="M160 40V128M125 132H195" stroke="#3a3f49" stroke-width="7" stroke-linecap="round"/><g transform="translate(160 40)"><g class="beam"><path d="M-100 0H100" stroke="#3a3f49" stroke-width="6" stroke-linecap="round"/>'+'<g transform="translate(-100 0)"></g></g></g><circle cx="160" cy="40" r="8" fill="#fff" stroke="#3a3f49" stroke-width="4"/></svg>';
+ var svg=d.firstChild,beam=svg.querySelector('.beam');
+ [[-100,'#1463d9','긍정',-1],[100,'#e0362c','부정',1]].forEach(function(p){var g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.innerHTML='<path d="M0 0L-30 40M0 0L30 40" stroke="#6b7079" fill="none"/><path d="M-36 40Q0 70 36 40Z" fill="'+p[1]+'"/><text y="35" text-anchor="middle" font-size="13" fill="#fff" font-weight="700" dy="16">'+p[2]+'</text>';
+  g.style.transition='transform .8s';g.style.transform='translate('+(160+p[0])+'px,40px)';svg.appendChild(g);
+  setTimeout(function(){var r=a*Math.PI/180;g.style.transform='translate('+(160+p[0]*Math.cos(r))+'px,'+(40+p[0]*Math.sin(r))+'px)'},60)});
+ setTimeout(function(){beam.style.transform='rotate('+a+'deg)'},60);return svg}
+var DOC=[],removedChars=0;
+function save(){try{localStorage.setItem('jac-words',JSON.stringify(added))}catch(e){}applyWords();var y=window.scrollY;result();window.scrollTo(0,y)}
+$('reset').onclick=function(){added={};try{localStorage.removeItem('jac-words')}catch(e){}applyWords();stale()};
+applyWords();
+/* 1단계: 쪼개고 사전형으로 */
+$('go').onclick=function(){var o=$('out'),raw=$('text').value,c=clean(raw);
+ DOC=c.split(/[.!?…~\n]+/).map(function(t){return t.trim()}).filter(Boolean).map(function(t){
+  return{text:t,tok:t.split(/[\s,]+/).filter(Boolean).map(function(w){var b=base(w);return{raw:w,base:b||w,on:!!b}})}}).filter(function(s){return s.tok.length});
+ if(!DOC.length){o.innerHTML='<div class="empty">문장을 먼저 입력해 주세요.</div>';return}
+ removedChars=c.replace(/\s/g,'').length<raw.replace(/\s/g,'').length;
+ split();if(window.innerWidth<=800)o.scrollIntoView()};
+function split(){var o=$('out');o.textContent='';
+ o.appendChild(el('p','hint',(removedChars?'주소·태그·이모지·ㅋㅋ 같은 것은 지웠어요. ':'')+'위는 사전형, 아래 작은 글씨는 원래 말이에요. 자동 변환은 틀릴 수 있으니 눌러서 고치세요. 줄 그은 말은 분석에서 빠집니다.'));
+ DOC.forEach(function(s){var p=el('div','res'),tk=el('div','tok'),pick=el('div','pick');pick.hidden=true;
+  s.tok.forEach(function(k){var b=el('button','t');
+   function draw(){b.className='t'+(k.on?'':' off');b.textContent='';b.append(el('b','',k.base),el('small','',k.raw))}
+   b.onclick=function(){pick.hidden=false;pick.textContent='';var i=el('input');i.value=k.base;i.setAttribute('aria-label','사전형');
+    var ok=el('button','add','바꾸기'),off=el('button','add',k.on?'빼기':'다시 넣기');
+    ok.onclick=function(){var v=i.value.replace(/\s/g,'');if(v){k.base=v;k.on=true}pick.hidden=true;draw()};
+    off.onclick=function(){k.on=!k.on;pick.hidden=true;draw()};
+    i.onkeydown=function(e){if(e.key==='Enter')ok.onclick()};
+    pick.append(el('span','','"'+k.raw+'" → '),i,ok,off)};
+   draw();tk.appendChild(b)});
+  p.append(el('h3','',s.text),tk,pick);o.appendChild(p)});
+ var nx=el('button','next','② 저울에 올리기');nx.onclick=function(){result();$('out').scrollIntoView()};o.appendChild(nx)}
+/* 2단계: 저울 */
+function result(){
+ var o=$('out');o.textContent='';var back=el('button','back','← 단어 다시 고치기');back.onclick=split;o.appendChild(back);var n={'긍정':0,'중립':0,'부정':0},total=el('div','total');o.appendChild(total);
+ o.appendChild(el('p','hint','점선 단어를 누르면 사전에 추가하고 다시 판정할 수 있어요.'));
+ DOC.forEach(function(s){var t=s.text,A=set(s.tok.map(function(k){return k.on?k.base:''})),rp=judge(A,P),rn=judge(A,N),v=Math.abs(rp.j-rn.j)<1e-9?'중립':rp.j>rn.j?'긍정':'부정';n[v]++;
+  var p=el('div','res'),top=el('div','top'),w=el('div','words'),g=el('div','js');
+  top.append(el('h3','',t),el('span','tag '+(v==='긍정'?'pos':v==='부정'?'neg':''),v));
+  w.append(el('b','','A = '));var pick=el('div','pick');pick.hidden=true;
+  A.forEach(function(x){var k=P.indexOf(x)>=0?'pos':N.indexOf(x)>=0?'neg':'';
+   if(k&&!added.hasOwnProperty(x)){w.appendChild(el('span',k,x));return}
+   var b=el('button','word '+k,x);b.onclick=function(){pick.hidden=false;pick.textContent='';pick.appendChild(el('span','','"'+x+'"을(를) '));
+    [['긍정','P','pos'],['부정','N','neg'],['빼기','','']].forEach(function(c){if(!c[1]&&!added.hasOwnProperty(x))return;var a=el('button','add '+c[2],c[1]?c[0]+'에 넣기':'사전에서 빼기');
+     a.onclick=function(){if(c[1])added[x]=c[1];else delete added[x];save()};pick.appendChild(a)})};w.appendChild(b)});
+  [['P',rp,'pos'],['N',rn,'neg']].forEach(function(x){var d=el('div');d.append(el('div','','A∩'+x[0]+' = '+show(x[1].i)),el('b',x[2],'J(A, '+x[0]+') = '+x[1].i.length+'/'+x[1].u.length+' ≈ '+x[1].j.toFixed(3)));g.appendChild(d)});
+  p.append(top,scale(rp.j,rn.j),w,pick,el('p'),g);o.appendChild(p)});
+ ['긍정','중립','부정'].forEach(function(k){var d=el('div',k==='긍정'?'pos':k==='부정'?'neg':'');d.append(el('b','',n[k]),el('span','',k+' 문장'));total.appendChild(d)})};
+</script>
+</body>
+</html>
