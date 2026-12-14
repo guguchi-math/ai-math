@@ -17,13 +17,26 @@ h1{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(34p
 .card{background:var(--panel);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
 .card h2{font-family:Jua,sans-serif;font-weight:400;font-size:26px;margin:0;line-height:1.1}
 .card p{margin:0;color:var(--mute);font-size:15px}
-.dots{display:flex;gap:8px}
-.dots span{width:34px;height:34px;border-radius:50%}
+.art{display:block;width:100%;height:auto;border-radius:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;margin-top:auto}
 .btn.sub{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
 .soon{border:2px dashed var(--line);background:transparent}
 footer{color:var(--mute);font-size:14px}
+
+/* 칠판 사진첩 */
+:root{color-scheme:light;--ink:#2a2a2a;--mute:#5f5f5f;--bg:#fff;--line:#ccc}
+body{background:#234a3b}
+h1,.lead,footer{color:#f4f1e4}
+.cards{gap:34px 26px;margin-top:10px}
+.card{background:#fffdf7;border-radius:4px;padding:14px 14px 18px;text-align:center;align-items:center;box-shadow:0 14px 24px #00000055;position:relative;rotate:-1.6deg;transition:rotate .25s,scale .25s}
+.card:nth-of-type(even){rotate:1.5deg}
+.card:hover{rotate:0deg;scale:1.03}
+.card::before{content:"";position:absolute;top:-12px;left:50%;translate:-50% 0;width:90px;height:24px;background:#f2d27acc;rotate:-2deg}
+.art{border-radius:2px}
+.card.soon{background:transparent;border:2px dashed #f4f1e488;box-shadow:none;--ink:#f4f1e4;--mute:#d5dccd;color:#f4f1e4}
+.card.soon::before{display:none}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
@@ -33,49 +46,49 @@ footer{color:var(--mute);font-size:14px}
 </div></header>
 <main class="band"><div class="wrap cards">
   <article class="card">
-    <div class="dots"><span style="background:var(--a)"></span><span style="background:var(--b)"></span><span style="background:var(--c)"></span></div>
+    <svg class="art" style="background:#eef3fd" viewBox="0 0 240 120" role="img" aria-label="뽑기 기계 세 대"><rect x="30" y="28" width="50" height="78" rx="10" fill="#2f6fe4" /><rect x="37" y="38" width="36" height="30" rx="5" fill="#fff" /><text x="55" y="61" font-size="22" font-weight="700" text-anchor="middle" fill="#2f6fe4">?</text><rect x="42" y="80" width="26" height="7" rx="3" fill="#ffffff99" /><path d="M80 62h7v-18" stroke="#2f6fe4" stroke-width="4" fill="none" stroke-linecap="round" /><circle cx="87" cy="42" r="5" fill="#2f6fe4" /><rect x="95" y="28" width="50" height="78" rx="10" fill="#f08c1a" /><rect x="102" y="38" width="36" height="30" rx="5" fill="#fff" /><text x="120" y="61" font-size="22" font-weight="700" text-anchor="middle" fill="#f08c1a">★</text><rect x="107" y="80" width="26" height="7" rx="3" fill="#ffffff99" /><path d="M145 62h7v-18" stroke="#f08c1a" stroke-width="4" fill="none" stroke-linecap="round" /><circle cx="152" cy="42" r="5" fill="#f08c1a" /><rect x="160" y="28" width="50" height="78" rx="10" fill="#22a06b" /><rect x="167" y="38" width="36" height="30" rx="5" fill="#fff" /><text x="185" y="61" font-size="22" font-weight="700" text-anchor="middle" fill="#22a06b">?</text><rect x="172" y="80" width="26" height="7" rx="3" fill="#ffffff99" /><path d="M210 62h7v-18" stroke="#22a06b" stroke-width="4" fill="none" stroke-linecap="round" /><circle cx="217" cy="42" r="5" fill="#22a06b" /><circle cx="120" cy="14" r="9" fill="#f2b632" /><text x="120" y="19" font-size="12" font-weight="700" text-anchor="middle" fill="#6b4a00">₩</text></svg>
     <h2>강화학습 밴딧 게임</h2>
     <p>2차시 · 뽑기 기계 3대 중 어느 것이 잘 나오는지, 보상만 보고 찾아내는 게임이에요.</p>
     <div class="row"><a class="btn" href="bandit.html#play-16-mix">게임 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:var(--c)"></span><span style="background:var(--a)"></span><span style="background:var(--b)"></span></div>
+    <svg class="art" style="background:#fff5e9" viewBox="0 0 240 120" role="img" aria-label="입력 두 개가 뉴런으로 모여 불이 켜지는 모습"><path d="M52 28L118 60" stroke="#7b8496" stroke-width="3" fill="none" stroke-linecap="round" /><circle cx="38" cy="28" r="17" fill="#2f6fe4" /><text x="38" y="33" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">x₁</text><text x="85" y="38.0" font-size="12" font-weight="700" text-anchor="middle" fill="#5b6880">w₁</text><path d="M52 92L118 60" stroke="#7b8496" stroke-width="3" fill="none" stroke-linecap="round" /><circle cx="38" cy="92" r="17" fill="#2f6fe4" /><text x="38" y="97" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">x₂</text><text x="85" y="90.0" font-size="12" font-weight="700" text-anchor="middle" fill="#5b6880">w₂</text><circle cx="138" cy="60" r="27" fill="#f08c1a" /><text x="138" y="68" font-size="24" font-weight="700" text-anchor="middle" fill="#fff">Σ</text><path d="M166 60H192" stroke="#7b8496" stroke-width="3" fill="none" stroke-linecap="round" /><path d="M186 54l7 6-7 6" stroke="#7b8496" stroke-width="3" fill="none" stroke-linecap="round" /><circle cx="212" cy="60" r="15" fill="#ffd93d" /><path d="M212 37v-7" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round" /><path d="M229 44l5-5" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round" /><path d="M212 83v7" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round" /><path d="M229 76l5 5" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round" /><path d="M234 60h4" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round" /></svg>
     <h2>뉴런 퍼셉트론 실습</h2>
     <p>4차시 · 입력과 가중치, 임계값을 직접 바꿔 보며 뉴런이 언제 발화하는지 확인해요.</p>
     <div class="row"><a class="btn" href="perceptron.html">실습 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:var(--b)"></span><span style="background:var(--c)"></span><span style="background:var(--a)"></span></div>
+    <svg class="art" style="background:#eef8f3" viewBox="0 0 240 120" role="img" aria-label="단어가 담긴 두 집합"><circle cx="95" cy="62" r="46" fill="#2f6fe4" opacity=".25"/><circle cx="148" cy="62" r="46" fill="#22a06b" opacity=".25"/><circle cx="95" cy="62" r="46" fill="none" stroke="#2f6fe4" stroke-width="2.5"/><circle cx="148" cy="62" r="46" fill="none" stroke="#22a06b" stroke-width="2.5"/><text x="74" y="56" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">급식</text><text x="78" y="82" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">오늘</text><text x="121" y="68" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">맛</text><text x="170" y="56" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">영화</text><text x="166" y="82" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">감동</text></svg>
     <h2>텍스트를 집합으로</h2>
     <p>7차시 · 문장을 어절로 자르고 불용어를 걸러 단어집합과 전체집합 U를 만들어요.</p>
     <div class="row"><a class="btn" href="textset.html">실습 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:var(--c)"></span><span style="background:var(--d)"></span><span style="background:var(--b)"></span></div>
+    <svg class="art" style="background:#f2effc" viewBox="0 0 240 120" role="img" aria-label="단어가 숫자 벡터로 바뀌는 모습"><rect x="14" y="44" width="58" height="30" rx="15" fill="#fff" stroke="#c9c2e8"/><text x="43" y="64" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">사과</text><path d="M80 59h20" stroke="#6a5acd" stroke-width="3" fill="none" stroke-linecap="round" /><path d="M95 53l7 6-7 6" stroke="#6a5acd" stroke-width="3" fill="none" stroke-linecap="round" /><rect x="112" y="44" width="26" height="30" rx="5" fill="#fff" stroke="#6a5acd"/><text x="125" y="65" font-size="16" font-weight="700" text-anchor="middle" fill="#6a5acd">0</text><rect x="141" y="44" width="26" height="30" rx="5" fill="#6a5acd" stroke="#6a5acd"/><text x="154" y="65" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">1</text><rect x="170" y="44" width="26" height="30" rx="5" fill="#fff" stroke="#6a5acd"/><text x="183" y="65" font-size="16" font-weight="700" text-anchor="middle" fill="#6a5acd">0</text><rect x="199" y="44" width="26" height="30" rx="5" fill="#fff" stroke="#6a5acd"/><text x="212" y="65" font-size="16" font-weight="700" text-anchor="middle" fill="#6a5acd">0</text><text x="108" y="70" font-size="34" font-weight="400" text-anchor="middle" fill="#6a5acd">(</text><text x="233" y="70" font-size="34" font-weight="400" text-anchor="middle" fill="#6a5acd">)</text><text x="170" y="100" font-size="12" font-weight="700" text-anchor="middle" fill="#6a5acd">원-핫 벡터</text></svg>
     <h2>텍스트를 벡터로</h2>
     <p>8차시 · 단어집합의 번호표로 원-핫 벡터를 만들고, 내적과 퍼셉트론 판정까지 해 봐요.</p>
     <div class="row"><a class="btn" href="textvec.html">실습 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:#1f5c46"></span><span style="background:#d9502b"></span><span style="background:#f2b632"></span></div>
+    <svg class="art" style="background:#f1f6ec" viewBox="0 0 240 120" role="img" aria-label="단어와 나온 횟수가 적힌 영수증"><path d="M70 8H170V108l-10-7-10 7-10-7-10 7-10-7-10 7-10-7-10 7-10-7-10 7Z" fill="#fff" stroke="#cfd6c8"/><text x="120" y="25" font-size="12" font-weight="700" text-anchor="middle" fill="#1f5c46">단어 영수증</text><path d="M82 33H158" stroke="#1f5c46" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="3 4"/><text x="84" y="50" font-size="13" font-weight="700" text-anchor="start" fill="#2b2f3a">학생</text><text x="156" y="50" font-size="13" font-weight="700" text-anchor="end" fill="#d9502b">×3</text><text x="84" y="68" font-size="13" font-weight="700" text-anchor="start" fill="#2b2f3a">급식</text><text x="156" y="68" font-size="13" font-weight="700" text-anchor="end" fill="#d9502b">×2</text><text x="84" y="86" font-size="13" font-weight="700" text-anchor="start" fill="#2b2f3a">정말</text><text x="156" y="86" font-size="13" font-weight="700" text-anchor="end" fill="#d9502b">×1</text><circle cx="195" cy="40" r="15" fill="#f2b632" /><text x="195" y="46" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">#</text></svg>
     <h2>단어 영수증</h2>
     <p>9차시 · 빈도수 벡터를 만들고, 많이 나온 단어가 정말 핵심인지 따져 봐요.</p>
     <div class="row"><a class="btn" href="freq.html">실습 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:#f2b632"></span><span style="background:#1f5c46"></span><span style="background:#d9502b"></span></div>
+    <svg class="art" style="background:#fdf4e0" viewBox="0 0 240 120" role="img" aria-label="핵심 단어의 점수 막대가 가장 높은 그래프"><rect x="20" y="72" width="40" height="24" rx="6" fill="#b9c4bd" /><text x="40" y="112" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">정부</text><rect x="75" y="64" width="40" height="32" rx="6" fill="#b9c4bd" /><text x="95" y="112" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2f3a">발표</text><rect x="140" y="20" width="40" height="76" rx="6" fill="#d9502b" /><text x="160" y="112" font-size="15" font-weight="700" text-anchor="middle" fill="#2b2f3a">식재료</text><path d="M20 97H200" stroke="#1f5c46" stroke-width="2" fill="none" stroke-linecap="round" /><path d="M160 2l5 9 10 2-7 7 2 10-10-5-10 5 2-10-7-7 10-2Z" fill="#f2b632" transform="translate(0 -1) scale(1 .6) translate(0 4)"/><circle cx="208" cy="52" r="17" fill="none" stroke="#1f5c46" stroke-width="5"/><path d="M220 65l12 14" stroke="#1f5c46" stroke-width="6" fill="none" stroke-linecap="round" /></svg>
     <h2>단어의 몸값</h2>
     <p>10차시 · TF-IDF를 계산해, 흔한 단어에 가려진 진짜 핵심 단어를 찾아요.</p>
     <div class="row"><a class="btn" href="tfidf.html">실습 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:#1463d9"></span><span style="background:#23262d"></span><span style="background:#e0362c"></span></div>
+    <svg class="art" style="background:#f0f1f4" viewBox="0 0 240 120" role="img" aria-label="긍정과 부정을 재는 저울"><path d="M120 30V100M94 104H146" stroke="#3a3f49" stroke-width="6" fill="none" stroke-linecap="round" /><path d="M52 44L188 22" stroke="#3a3f49" stroke-width="5" fill="none" stroke-linecap="round" /><circle cx="120" cy="33" r="7" fill="#fff" stroke="#3a3f49" stroke-width="3"/><path d="M52 44l-22 34M52 44l22 34" stroke="#7b8496" stroke-width="1.5" fill="none" stroke-linecap="round" /><path d="M22 78q30 32 60 0Z" fill="#1463d9"/><circle cx="52" cy="66" r="11" fill="#fff" stroke="#1463d9" stroke-width="2.5"/><circle cx="48" cy="63" r="1.6" fill="#1463d9" /><circle cx="56" cy="63" r="1.6" fill="#1463d9" /><path d="M47 69q5 5 10 0" stroke="#1463d9" stroke-width="2" fill="none" stroke-linecap="round" /><path d="M188 22l-22 34M188 22l22 34" stroke="#7b8496" stroke-width="1.5" fill="none" stroke-linecap="round" /><path d="M158 56q30 32 60 0Z" fill="#e0362c"/><circle cx="188" cy="44" r="11" fill="#fff" stroke="#e0362c" stroke-width="2.5"/><circle cx="184" cy="41" r="1.6" fill="#e0362c" /><circle cx="192" cy="41" r="1.6" fill="#e0362c" /><path d="M183 51q5 -5 10 0" stroke="#e0362c" stroke-width="2" fill="none" stroke-linecap="round" /></svg>
     <h2>감정 저울</h2>
     <p>11차시 · 글을 단어로 쪼개고, 자카드 유사도로 긍정·부정을 판별해요.</p>
     <div class="row"><a class="btn" href="jaccard.html">실습 시작</a></div>
   </article>
   <article class="card">
-    <div class="dots"><span style="background:#4b2142"></span><span style="background:#0f766e"></span><span style="background:#c2410c"></span></div>
+    <svg class="art" style="background:#f8eef4" viewBox="0 0 240 120" role="img" aria-label="영화와, 취향을 나타내는 화살표들"><rect x="14" y="30" width="68" height="52" rx="8" fill="#4b2142" /><rect x="20" y="35" width="7" height="6" rx="1" fill="#fff" /><rect x="20" y="71" width="7" height="6" rx="1" fill="#fff" /><rect x="34" y="35" width="7" height="6" rx="1" fill="#fff" /><rect x="34" y="71" width="7" height="6" rx="1" fill="#fff" /><rect x="48" y="35" width="7" height="6" rx="1" fill="#fff" /><rect x="48" y="71" width="7" height="6" rx="1" fill="#fff" /><rect x="62" y="35" width="7" height="6" rx="1" fill="#fff" /><rect x="62" y="71" width="7" height="6" rx="1" fill="#fff" /><path d="M40 46l20 10-20 10Z" fill="#fff"/><path d="M112 102H228M112 102V14" stroke="#8a8292" stroke-width="2" fill="none" stroke-linecap="round" /><path d="M112 102L214 40" stroke="#4b2142" stroke-width="3.5" fill="none" stroke-linecap="round" /><path d="M214 40L208.0 49.2L203.1 41.1Z" fill="#4b2142"/><path d="M112 102L163 71" stroke="#0f766e" stroke-width="3.5" fill="none" stroke-linecap="round" /><path d="M163 71L157.0 80.2L152.1 72.1Z" fill="#0f766e"/><path d="M112 102L178 26" stroke="#c2410c" stroke-width="3.5" fill="none" stroke-linecap="round" /><path d="M178 26L175.1 36.6L167.9 30.3Z" fill="#c2410c"/><text x="97" y="62" font-size="20" font-weight="700" text-anchor="middle" fill="#c2410c">♥</text></svg>
     <h2>취향 짝꿍</h2>
     <p>12차시 · 유클리드 거리와 코사인 유사도로 취향이 비슷한 사람을 찾아 영화를 추천해요.</p>
     <div class="row"><a class="btn" href="taste.html">실습 시작</a></div>
