@@ -137,6 +137,16 @@ table.pqt th{background:var(--panel)}
 .stat3{display:flex;gap:.6rem;flex-wrap:wrap;margin:.5rem 0}
 .stat3 div{background:var(--panel);border-radius:10px;padding:.3rem .9rem;min-width:5.5rem}
 .stat3 b{display:block;font-size:1.3rem}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.6rem 0}
+.chgrid figure{margin:0}
+.chgrid figcaption{font-size:.88rem;margin-top:.2rem}
+canvas.ph{width:100%;height:auto;image-rendering:pixelated;border-radius:8px;border:1px solid #c8cdd6;display:block;cursor:crosshair}
+canvas.ph.big{width:320px;max-width:100%}
+.mrow{display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:.35rem 0;padding:.4rem .7rem;background:var(--panel);border-radius:10px}
+.mrow b.r{color:#e5484d}.mrow b.g{color:#2da44e}.mrow b.b{color:#3b82f6}
+.mrow label{font-size:.9rem;display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.mrow input[type=range]{width:130px}
+.steps a.done::after{content:' ✓';color:var(--ok);font-weight:700}
 .tick{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:-.1rem .3rem .2rem}
 </style>
 </head>
@@ -146,13 +156,13 @@ table.pqt th{background:var(--panel)}
 <header class="hero">
   <div class="wrap">
     <div class="tag">인공지능 수학 · Ⅲ. 이미지 데이터 처리 · 3차시</div>
-    <h1>색은 숫자 세 개<br>— RGB 행렬, 이미지 합성, 회색조 변환</h1>
+    <h1>색은 숫자 세 개<br>— RGB 행렬과 회색조 변환</h1>
     <p>색깔이 있는 사진은 어떻게 숫자로 나타낼까요? 빛의 삼원색으로 색을 만들고, 컬러 이미지를 행렬 세 개로 나누어 봅시다.</p>
     <div class="goals">
       <b>오늘의 학습 목표</b>
       <ol>
         <li>컬러 이미지가 R, G, B 세 행렬로 이루어짐을 설명하고, 픽셀의 색을 (r, g, b)로 읽고 쓸 수 있다.</li>
-        <li>두 이미지를 행렬의 덧셈으로 합성하고, 255를 넘는 값의 처리를 설명할 수 있다.</li>
+        <li>세 행렬을 바꾸면(채널 끄기·바꾸기·값 더하기) 그림이 어떻게 달라지는지 예측하고 설명할 수 있다.</li>
         <li>컬러 이미지를 회색조로 바꾸는 두 방법(평균, 가중 평균)을 비교할 수 있다.</li>
       </ol>
     </div>
@@ -162,9 +172,10 @@ table.pqt th{background:var(--panel)}
 <nav class="steps"><div class="wrap">
   <a href="#p0">개념 · 화면의 색</a>
   <a href="#p1">활동 1 · RGB 색 만들기</a>
-  <a href="#p2">활동 2 · 세 행렬로 나누기</a>
-  <a href="#p3">활동 3 · 이미지 합성</a>
-  <a href="#p4">활동 4 · 회색조 변환</a>
+  <a href="#p2">활동 2 · 그림 → 세 행렬</a>
+  <a href="#p3">활동 3 · 세 행렬 → 그림</a>
+  <a href="#p4">활동 4 · 세 행렬 → 한 행렬</a>
+  <a href="#p6">판정 문제</a>
   <a href="#p5">정리</a>
   <span class="czstat" id="czStat"></span>
 </div></nav>
@@ -301,38 +312,55 @@ table.pqt th{background:var(--panel)}
 
 <!-- ===================== 활동 2 ===================== -->
 <section class="part" id="p2">
-  <h2>활동 2 · 그림을 R, G, B 세 행렬로 나누기</h2>
-  <p class="lead">색 정보를 R, G, B 채널별로 갈라서 행렬로 적어 봅시다.</p>
+  <h2>활동 2 · 그림 → 세 행렬</h2>
+  <p class="lead">컬러 사진 한 장은 수의 표 세 장입니다. 사진을 R, G, B 채널로 갈라서 살펴봅시다.</p>
 
   <div class="card">
-    <h3><span class="badge">2-1</span>세 행렬 살펴보기</h3>
-    <table class="cmp" style="max-width:520px">
-      <tr><th>색</th><th>(<i>r</i>, <i>g</i>, <i>b</i>)</th><th>색</th><th>(<i>r</i>, <i>g</i>, <i>b</i>)</th></tr>
-      <tr><td><span class="dot" style="background:#f00"></span>빨강</td><td>(255, 0, 0)</td><td><span class="dot" style="background:#ff0"></span>노랑</td><td>(255, 255, 0)</td></tr>
-      <tr><td><span class="dot" style="background:#0f0"></span>초록</td><td>(0, 255, 0)</td><td><span class="dot" style="background:#fff"></span>하양</td><td>(255, 255, 255)</td></tr>
-      <tr><td><span class="dot" style="background:#00f"></span>파랑</td><td>(0, 0, 255)</td><td><span class="dot" style="background:#000"></span>검정</td><td>(0, 0, 0)</td></tr>
-    </table>
-    <p style="margin-top:.8rem">아래 4 × 5 컬러 그림을 채널별로 나눈 모습입니다. 칸에 마우스를 올리거나 누르면 <b>세 그림의 같은 자리</b>가 함께 표시됩니다.</p>
-    <div class="chips" id="chChips"></div>
-    <div class="row">
-      <div class="col" style="flex:0 0 auto"><div class="hint">컬러 그림 (4 × 5)</div><div id="g2a" data-grp="a2"></div></div>
-      <div class="col" style="flex:0 0 auto"><div class="hint" id="g2bt">R 채널만 본 그림</div><div id="g2b" data-grp="a2"></div></div>
-      <div class="col" style="flex:0 0 auto"><div class="hint" id="g2ct">R 행렬</div><div id="g2c" data-grp="a2"></div></div>
+    <h3><span class="badge">2-1</span>사진 한 장은 수의 표 세 장 — R · G · B</h3>
+    <p>왼쪽의 원본에서 빨강·초록·파랑의 세기만 따로 뽑아 그린 것이 오른쪽 세 장입니다. 각각이 R, G, B 행렬 하나를 그림으로 나타낸 것이에요.
+       그림 아래의 <b>평균</b>은 그 행렬 성분의 평균(전체적인 밝기)입니다.</p>
+    <div class="chips" id="chMode"></div>
+    <div class="chgrid">
+      <figure><canvas id="sc0" class="ph"></canvas><figcaption><b>원본</b> <small>(눌러서 숫자 보기)</small></figcaption></figure>
+      <figure><canvas id="sc1" class="ph"></canvas><figcaption><b class="cr">R (빨강)</b> <small>평균 <span id="mn0"></span></small></figcaption></figure>
+      <figure><canvas id="sc2" class="ph"></canvas><figcaption><b class="cgn">G (초록)</b> <small>평균 <span id="mn1"></span></small></figcaption></figure>
+      <figure><canvas id="sc3" class="ph"></canvas><figcaption><b class="cb">B (파랑)</b> <small>평균 <span id="mn2"></span></small></figcaption></figure>
     </div>
-    <div class="key" id="g2info">칸을 하나 눌러 보세요.</div>
-    <div class="bank"><b>낱말 상자</b><span>세</span><span>한</span><span>같은</span><span>다른</span><span>행</span><span>열</span></div>
+    <p class="hint">빨간 꽃, 노란 해, 파란 연못, 하얀 구름이 각 채널 그림에서 어떻게 보이는지 비교해 보세요. 값이 클수록 밝게 그려집니다.</p>
+    <p><b>문제 2</b> — 빨간 꽃이 <b>가장 밝게</b> 보이는 채널 그림은?</p>
+    <div class="opts" id="mcA"></div><div class="fb" id="mcAfb"></div>
+    <p style="margin-top:1rem"><b>문제 3</b> — 노란 해는 B 채널 그림에서 주변 하늘과 비교해 어떻게 보일까요?</p>
+    <div class="opts" id="mcB"></div><div class="fb" id="mcBfb"></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge">2-2</span>그림 속 한 곳을 숫자로 읽기</h3>
+    <p>위의 <b>원본 그림을 누르면</b> 그 자리의 <b>5 × 5 픽셀</b>을 크게 확대해서 보여 줍니다. 오른쪽 세 표가 R, G, B 행렬의 같은 자리예요. 칸 위에 마우스를 올리면 네 그림의 같은 자리가 함께 표시됩니다.</p>
+    <div class="row">
+      <div class="col" style="flex:0 0 auto"><div class="hint">확대한 컬러</div><div id="pzC" data-grp="pz"></div></div>
+      <div class="col" style="flex:0 0 auto"><div class="hint"><b class="cr">R</b> 행렬</div><div id="pzR" data-grp="pz"></div></div>
+      <div class="col" style="flex:0 0 auto"><div class="hint"><b class="cgn">G</b> 행렬</div><div id="pzG" data-grp="pz"></div></div>
+      <div class="col" style="flex:0 0 auto"><div class="hint"><b class="cb">B</b> 행렬</div><div id="pzB" data-grp="pz"></div></div>
+    </div>
+    <div class="key" id="pzInfo"></div>
+    <div class="bank"><b>낱말 상자</b><span>3</span><span>255</span><span>행렬</span><span>밝게</span><span>어둡게</span><span>256</span></div>
     <div class="key">
-      컬러 이미지는 빨강, 초록, 파랑의 밝기를 나타내는 <input class="cz" type="text" data-h="1bcc05bddb3c9e8c0bec53406ea49696013b26f2dca9550a26ff93aea4cc1bba,4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce,3cd6c40aac5fd42ef96dc0b3d55d168c116831304b6e3120e61a076d17bf8b78" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 행렬 <i>R</i>, <i>G</i>, <i>B</i>로 나타냅니다.
-      제 <i>i</i>행 제 <i>j</i>열 픽셀의 색 정보 (<i>r<sub>ij</sub></i>, <i>g<sub>ij</sub></i>, <i>b<sub>ij</sub></i>)는 세 행렬의 <input class="cz" type="text" data-h="9dce73570f65f8a11961b92e73d33f2f4715806bc925a2a2ceb5ab84c6c03573" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 자리 성분을 모은 것입니다.
+      한 장의 컬러 사진은 R, G, B 채널 그림 <input class="cz" type="text" data-h="4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce,1bcc05bddb3c9e8c0bec53406ea49696013b26f2dca9550a26ff93aea4cc1bba,3cd6c40aac5fd42ef96dc0b3d55d168c116831304b6e3120e61a076d17bf8b78" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">장으로 나뉩니다. 각 채널 그림은 0부터 <input class="cz" type="text" data-h="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">까지의 수로 채운 <input class="cz" type="text" data-h="1c893104baac62ddeeadc02f6f63e8f9362294cf26492ccf3e9a5d65049bf30b" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 하나이고,
+      값이 클수록 그 색의 빛이 <input class="cz" type="text" data-h="eafc4a2a5f72e8820d904397edadb62c1b66f96bb214ac8f8ad2373a7d1d19c9,2110a54fb8ec72a013ce92c8b60f6acf84a663bc930864ca850798557fd00089,779b812f5c9cb5fa9498b059a0d2e528f9dc5004a70997059867a598380366a6" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 켜진 것입니다.
     </div>
   </div>
 
   <div class="card">
-    <h3><span class="badge">2-2</span>내가 행렬로 나누어 보기</h3>
-    <p>왼쪽 3 × 4 그림의 색은 위 표의 값을 따릅니다. 채널을 골라 그 채널의 행렬을 빈칸에 채워 보세요. R, G, B 세 행렬을 모두 해 보세요.</p>
-    <div class="chips" id="fillChips"></div>
+    <h3><span class="badge">2-3</span>내가 행렬로 나누어 보기</h3>
+    <p>5 × 5 하트 그림입니다. 색은 아래 표를 따릅니다. 채널을 골라 그 채널의 행렬을 빈칸에 채워 보세요. R, G, B 세 행렬을 모두 해 보세요.</p>
+    <table class="cmp" style="max-width:420px">
+      <tr><th>색</th><th>(<i>r</i>, <i>g</i>, <i>b</i>)</th></tr>
+      <tr><td><span class="dot" style="background:#f00"></span>빨강</td><td>(255, 0, 0)</td></tr>
+      <tr><td><span class="dot" style="background:#fff"></span>하양</td><td>(255, 255, 255)</td></tr>
+    </table>
+    <div class="chips" id="fillChips" style="margin-top:.7rem"></div>
     <div class="row">
-      <div class="col" style="flex:0 0 auto"><div class="hint">컬러 그림 (3 × 4)</div><div id="g2p" data-grp="a2p"></div></div>
+      <div class="col" style="flex:0 0 auto"><div class="hint">컬러 그림 (5 × 5)</div><div id="g2p" data-grp="a2p"></div></div>
       <div class="col" style="flex:0 0 auto;align-self:center;font-size:1.6rem">➔</div>
       <div class="col" style="flex:0 0 auto"><div class="hint" id="fillT">R 행렬</div><div id="g2f" data-grp="a2p"></div></div>
     </div>
@@ -343,46 +371,44 @@ table.pqt th{background:var(--panel)}
 
 <!-- ===================== 활동 3 ===================== -->
 <section class="part" id="p3">
-  <h2>활동 3 · 이미지 합성</h2>
-  <p class="lead">두 컬러 이미지를 겹쳐 하나로 합치려면 어떻게 계산할까요?</p>
+  <h2>활동 3 · 세 행렬 → 그림</h2>
+  <p class="lead">거꾸로, 세 행렬을 겹치면 컬러 그림이 됩니다. 행렬을 바꾸면 그림은 어떻게 변할까요?</p>
 
   <div class="card">
-    <h3><span class="badge">3-1</span>행렬의 덧셈으로 합성하기</h3>
-    <p>이미지 1과 이미지 2를 R, G, B 행렬별로 더한 것이 합성 이미지입니다. 이미지 2의 색과 보는 채널을 바꿔 가며 관찰해 보세요.</p>
-    <div class="chips" id="c2Chips"></div>
-    <div class="chips" id="c3Chips"></div>
-    <div class="mxwrap">
-      <div><div class="mxcap">이미지 1</div><div id="m1" data-grp="a3"></div></div>
-      <span class="op">+</span>
-      <div><div class="mxcap">이미지 2</div><div id="m2" data-grp="a3"></div></div>
-      <span class="op">=</span>
-      <div><div class="mxcap">합성 이미지</div><div id="m3" data-grp="a3"></div></div>
+    <h3><span class="badge">3-1</span>채널 조작실 — 세 행렬을 직접 만져 보기</h3>
+    <p>R, G, B 자리마다 <b>켜고 끄기</b>, <b>어느 채널을 넣을지</b>, <b>값을 더하거나 빼기</b>(2차시의 <i>A</i> + <i>t</i>J)를 바꿔 볼 수 있습니다. 먼저 아래 버튼으로 시작해 보세요.</p>
+    <div class="chips" id="mxPre"></div>
+    <div id="mxRows"></div>
+    <div class="row">
+      <div class="col" style="flex:0 0 auto"><div class="hint">원본 (눌러서 한 점 보기)</div><canvas id="mxOrig" class="ph big"></canvas></div>
+      <div class="col" style="flex:0 0 auto"><div class="hint">결과</div><canvas id="mxRes" class="ph big"></canvas></div>
     </div>
-    <div class="hint" id="chCap" style="margin-top:.8rem"></div>
-    <div class="mxwrap">
-      <div><div class="mxcap" id="n1c"></div><div id="n1" data-grp="a3"></div></div>
-      <span class="op">+</span>
-      <div><div class="mxcap" id="n2c"></div><div id="n2" data-grp="a3"></div></div>
-      <span class="op">=</span>
-      <div><div class="mxcap" id="n3c"></div><div id="n3" data-grp="a3"></div></div>
+    <div class="key" id="mxInfo"></div>
+    <p><b>문제 4</b> — B 행렬을 모두 0으로 바꾸면(B 끄기), <b>하얀 구름</b>은 무슨 색으로 보일까요?</p>
+    <div class="opts" id="mcC"></div><div class="fb" id="mcCfb"></div>
+    <p style="margin-top:1rem"><b>문제 5</b> — R 채널과 B 채널을 서로 바꾸면(R ↔ B), <b>빨간 꽃</b>은 무슨 색이 될까요?</p>
+    <div class="opts" id="mcD"></div><div class="fb" id="mcDfb"></div>
+    <div class="bank"><b>낱말 상자</b><span>같은</span><span>다른</span><span>컬러</span><span>회색조</span><span>꺼집니다</span><span>켜집니다</span></div>
+    <div class="key">
+      세 행렬의 <input class="cz" type="text" data-h="9dce73570f65f8a11961b92e73d33f2f4715806bc925a2a2ceb5ab84c6c03573" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 자리 성분을 모으면 그 픽셀의 색 (<i>r</i>, <i>g</i>, <i>b</i>)가 되고, 세 행렬을 겹치면 <input class="cz" type="text" data-h="5a2fdefe4a62f26a27479303cfcf9dcfb27490a6c153d4eba11059bc15a3f683" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 이미지가 됩니다.
+      한 채널의 행렬을 모두 0으로 바꾸면 그 색의 빛이 <input class="cz" type="text" data-h="0552c0d0c5edc05a4674dfd296a5866f675519b442271bd87aece29702ed8c35,1a4d3650a59dd3effbc5b735f0ca677ec42c1a8894ae3949fea21506464c4afb,a3f590ce21e07fe14016028114e9172a04823795d583d771eab1bf25cead68dd,285735c0b07b1b7c6fff1652ca46484c6e3547fa2673db4dc4275ac47c6b6c66,dd1ce1756d989adf0fb5c36da1eebbda99dae04f932442b173719caab3daa4e7" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">.
     </div>
-    <div class="hint">빨간 테두리 칸 = 합이 255를 넘어 255로 처리된 칸</div>
-    <div class="key" id="mixInfo"></div>
   </div>
 
   <div class="card">
-    <h3><span class="badge">3-2</span>확인하기</h3>
-    <p><b>문제 2</b> — 이미지 2를 <b>초록</b>으로 바꾸어 합성하면, 두 이미지가 겹친 칸의 색 정보는?</p>
-    <div class="opts" id="mc2"></div><div class="fb" id="mc2fb"></div>
-    <p style="margin-top:1rem"><b>문제 3</b> — 제 1행 제 1열은 두 이미지가 모두 (255, 0, 0)입니다. 이 칸의 R 성분을 더하면 255 + 255 = 510인데, 실제로 저장되는 값은?
-       <input type="number" id="cl1" min="0"> <button class="btn" id="cl1chk">확인</button></p>
-    <div class="fb" id="cl1fb"></div>
-    <div class="bank"><b>낱말 상자</b><span>각각</span><span>255</span><span>밝아집니다</span><span>어두워집니다</span><span>한꺼번에</span><span>510</span></div>
-    <div class="key">
-      · 두 이미지의 합성은 <i>R</i>, <i>G</i>, <i>B</i> 행렬을 <input class="cz" type="text" data-h="364a9ead20c1ccaa0adaf00f73b9aecba42d9d2564ec0e55095148324395e39f" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 더한 것입니다.<br>
-      · 합이 255보다 크면 <input class="cz" type="text" data-h="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">로 처리합니다. (클리핑, 2차시와 같아요.)<br>
-      · 빛을 합치는 것이므로 합성한 이미지는 원래보다 <input class="cz" type="text" data-h="178e2ad4c539ca070084062a7b5981d6d695ab6d9c08c1257860d232c26daeac,665d136fcbc1234493166b2ba2908aef9e66f0a74162046e4e12f7ebbd8bb406,06e52a25b2744f68132c35ca261e96a04be7a495f93ebe895e1c3a4fbb83ec91" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">.
+    <h3><span class="badge">3-2</span>세 행렬을 보고 그림 그리기</h3>
+    <p>세 행렬의 <b>같은 자리</b>를 모아 읽으면 그 칸의 색을 알 수 있어요. 색을 고른 다음 그림 칸을 눌러 칠해 보세요.</p>
+    <div class="mxwrap">
+      <div><div class="mxcap"><b class="cr">R</b></div><div id="flR" data-grp="fl"></div></div>
+      <div><div class="mxcap"><b class="cgn">G</b></div><div id="flG" data-grp="fl"></div></div>
+      <div><div class="mxcap"><b class="cb">B</b></div><div id="flB" data-grp="fl"></div></div>
     </div>
+    <div class="chips" id="flPal"></div>
+    <div class="row">
+      <div class="col" style="flex:0 0 auto"><div class="hint">내가 칠한 그림 (칸을 누르세요)</div><div id="flMe" data-grp="fl"></div></div>
+    </div>
+    <p><button class="btn primary" id="flChk">채점</button> <button class="btn" id="flClr">지우기</button></p>
+    <div class="fb" id="flFb"></div>
   </div>
 </section>
 
@@ -406,9 +432,9 @@ table.pqt th{background:var(--panel)}
     <div class="key" id="gInfo">원본 그림의 한 곳을 눌러 보세요.</div>
     <p><b>관찰</b> — 아래 줄의 순수한 빨강·초록·파랑 막대는 각각 어떻게 바뀌었나요?</p>
     <div id="gTbl"></div>
-    <p style="margin-top:.8rem"><b>문제 4</b> — 평균 방식으로 바꾸면 빨강·초록·파랑 막대는 어떻게 될까요?</p>
+    <p style="margin-top:.8rem"><b>문제 6</b> — 평균 방식으로 바꾸면 빨강·초록·파랑 막대는 어떻게 될까요?</p>
     <div class="opts" id="mc3"></div><div class="fb" id="mc3fb"></div>
-    <p style="margin-top:1rem"><b>문제 5</b> — 가중 평균 방식으로 바꾸면 세 막대 중 가장 밝은 회색이 되는 것은?</p>
+    <p style="margin-top:1rem"><b>문제 7</b> — 가중 평균 방식으로 바꾸면 세 막대 중 가장 밝은 회색이 되는 것은?</p>
     <div class="opts" id="mc4"></div><div class="fb" id="mc4fb"></div>
   </div>
 
@@ -420,9 +446,30 @@ table.pqt th{background:var(--panel)}
       · 평균 방식은 R, G, B를 <input class="cz" type="text" data-h="9dce73570f65f8a11961b92e73d33f2f4715806bc925a2a2ceb5ab84c6c03573" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 비중으로 계산하므로, 순수한 빨강·초록·파랑은 모두 <input class="cz" type="text" data-h="b4944c6ff08dc6f43da2e9c824669b7d927dd1fa976fadc7b456881f51bf5ccc" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">가 됩니다.<br>
       · 가중 평균 방식은 눈이 가장 밝게 느끼는 <input class="cz" type="text" data-h="04631d74f90fa5919a633e9fdd4777e2ece4f84b037a45aed9bea1d65e638dbe" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">에 가장 큰 가중치 <input class="cz" type="text" data-h="8fd0b27807bc634c80d1a6d994f8a1af3ea5fc9faa7375b68e627f9d52a559c1" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">을 줍니다.
     </div>
-    <p><b>문제 6</b> — (<i>R</i>, <i>G</i>, <i>B</i>) = (100, 200, 50)인 픽셀을 가중 평균 <i>L</i>로 바꾼 회색값은?
+    <p><b>문제 8</b> — (<i>R</i>, <i>G</i>, <i>B</i>) = (100, 200, 50)인 픽셀을 가중 평균 <i>L</i>로 바꾼 회색값은?
        <input type="number" id="cl2" min="0"> <button class="btn" id="cl2chk">확인</button></p>
     <div class="fb" id="cl2fb"></div>
+  </div>
+</section>
+
+<!-- ===================== 판정 문제 ===================== -->
+<section class="part" id="p6">
+  <h2>판정 문제 — 스스로 확인하기</h2>
+  <div class="card">
+    <p><b>문제 1.</b> 1920 × 1080 컬러 사진 한 장을 표현하려면 0 이상 255 이하의 수가 몇 개 필요할까요?</p>
+    <div class="opts" id="prA"></div><div class="fb" id="prAfb"></div>
+    <p style="margin-top:1rem"><b>문제 2.</b> 세 행렬이 <i>R</i> = <i>G</i> = <i>B</i>인 이미지는 어떤 이미지일까요?</p>
+    <div class="opts" id="prB"></div><div class="fb" id="prBfb"></div>
+    <p style="margin-top:1rem"><b>문제 3.</b> 아래 3 × 3 이미지에서 <b>자홍색 (255, 0, 255)</b> 픽셀의 자리를 <b>모두</b> 찾아 눌러 보세요.</p>
+    <div class="mxwrap">
+      <div><div class="mxcap"><b class="cr">R</b></div><div id="prR" data-grp="prm"></div></div>
+      <div><div class="mxcap"><b class="cgn">G</b></div><div id="prG" data-grp="prm"></div></div>
+      <div><div class="mxcap"><b class="cb">B</b></div><div id="prBm" data-grp="prm"></div></div>
+    </div>
+    <div class="hint">자리 고르기 (행, 열)</div>
+    <div class="chips" id="prPos"></div>
+    <p><button class="btn primary" id="prChk">채점</button></p>
+    <div class="fb" id="prCfb"></div>
   </div>
 </section>
 
@@ -430,12 +477,12 @@ table.pqt th{background:var(--panel)}
 <section class="part" id="p5">
   <h2>정리</h2>
   <div class="card">
-    <div class="bank"><b>낱말 상자</b><span>3</span><span>1</span><span>덧셈</span><span>곱셈</span><span>255</span><span>0</span><span>가중 평균</span><span>평균</span></div>
+    <div class="bank"><b>낱말 상자</b><span>3</span><span>1</span><span>꺼진다</span><span>켜진다</span><span>겹치면</span><span>나누면</span><span>가중 평균</span><span>평균</span></div>
     <table class="cmp">
       <tr><th>내용</th><th>정리</th></tr>
       <tr><td>컬러 이미지의 표현</td><td>행렬 <input class="cz" type="text" data-h="4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">개 (<i>R</i>, <i>G</i>, <i>B</i>), 픽셀 하나는 (<i>r</i>, <i>g</i>, <i>b</i>)</td></tr>
-      <tr><td>이미지 합성</td><td>세 행렬을 각각 <input class="cz" type="text" data-h="0ec2d8c4eeae77c798ded77bbf41b8cd4c995a3eedeb53ce73e509f330429f45,8bfb4afcb29e40efa2105a162c157a425d63abe52bf094b92ae0d361616653da,d43014951481cc09b9ed632eaccdbe27662f2c0fc0d0081e7c52918663824ed0" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 255를 넘으면 <input class="cz" type="text" data-h="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">로 처리</td></tr>
-      <tr><td>회색조 변환</td><td>눈의 특성을 반영한 <input class="cz" type="text" data-h="fddf8582689c68f209b17e8ab64f50e914bd345c16f70bb219289d8eb099247e,fddf8582689c68f209b17e8ab64f50e914bd345c16f70bb219289d8eb099247e" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> <i>L</i> = 0.299<i>R</i> + 0.587<i>G</i> + 0.114<i>B</i></td></tr>
+      <tr><td>세 행렬 ↔ 그림</td><td>한 채널의 행렬을 모두 0으로 바꾸면 그 색의 빛이 <input class="cz" type="text" data-h="212c9870820e0217d915250fd830bfa72f136ee93a0ae460a99e5a35edcf8f44,0552c0d0c5edc05a4674dfd296a5866f675519b442271bd87aece29702ed8c35,1a4d3650a59dd3effbc5b735f0ca677ec42c1a8894ae3949fea21506464c4afb,2a5012cebfcd3cabe6a0f2fe932cd8f2795b0f22e7f9c754b67d5a6798744bb5,8cf27ac6651b690029fd70abbe151997238148775474d0b428c183cfcbf8cbc1" style="width:6.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 세 행렬을 <input class="cz" type="text" data-h="74c950835c6f08bff19f26e2f656c1fd1facbbd830d55710891471022e60f39d,037b846110a3b7f0b2febb060e329ea95846840df278f8534a44186921999dff,745dae05d3080bfab9cacc048ab5f0b3e01a730488c55eb39d0ac67d7bb6bb5e,c504db37881b83fcd71f9e52826f418ca5153060eb818ed0fb051c624fe89fe5" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 컬러 그림이 된다</td></tr>
+      <tr><td>회색조 변환 (세 행렬 → 한 행렬)</td><td>눈의 특성을 반영한 <input class="cz" type="text" data-h="fddf8582689c68f209b17e8ab64f50e914bd345c16f70bb219289d8eb099247e,fddf8582689c68f209b17e8ab64f50e914bd345c16f70bb219289d8eb099247e" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> <i>L</i> = 0.299<i>R</i> + 0.587<i>G</i> + 0.114<i>B</i></td></tr>
     </table>
   </div>
   <div class="card">
@@ -630,7 +677,7 @@ $('#tgChk').onclick=()=>{
   if(d.every(x=>x===0)){
     setFb($('#tgFb'),true,'성공! '+tgTry+'번 만에 맞혔어요. 목표 색은 '+trip(tgC)+' 입니다.');
   }else{
-    const h=d.map((x,k)=>NM[k]+': '+(x===0?'✔ 맞아요':(Math.abs(x)+'칸 '+(x<0?'더 올리세요 ↑':'더 내리세요 ↓'))));
+    const h=d.map((x,k)=>NM[k]+': '+(x===0?'✔ 맞아요':(Math.abs(x)>=2?'많이 ':'조금 ')+(x<0?'더 밝혀야 해요 ↑':'더 어둡게 해야 해요 ↓')));
     const okN=d.filter(x=>x===0).length;
     setFb($('#tgFb'),false,'3개 중 '+okN+'개가 맞았어요.<br>'+h.join(' &nbsp;·&nbsp; '));
   }
@@ -692,34 +739,85 @@ mcBuild($('#mc1'),$('#mc1fb'),['빨강','회색','노랑','알 수 없다'],"d1b
   };
 })();
 
-/* ============ 2-1 세 행렬 ============ */
-const PAL={R:[255,0,0],G:[0,255,0],B:[0,0,255],Y:[255,255,0],W:[255,255,255],K:[0,0,0]};
-const toPx=pic=>pic.map(r=>[...r].map(ch=>PAL[ch]));
-const PICA=toPx(["RRYGG","RWYWG","BBYKK","BWWWK"]);
-const PICB=toPx(["RRWW","GYYB","GKKB"]);
-let ch=0;
-function renderA2(){
-  cgrid($('#g2a'),4,5,48,(i,j)=>({bg:css(PICA[i][j])}),(i,j)=>pick(i,j));
-  cgrid($('#g2b'),4,5,48,(i,j)=>({bg:css(tint(PICA[i][j],ch))}),(i,j)=>pick(i,j));
-  cgrid($('#g2c'),4,5,48,(i,j)=>{const v=PICA[i][j][ch];const c=chTint(v,ch);return {bg:css(c),fg:txtOn(c),t:v};},(i,j)=>pick(i,j));
-  $('#g2bt').textContent=NM[ch]+' 채널만 본 그림';$('#g2ct').textContent=NM[ch]+' 행렬';
+
+/* ============ 2-1 사진 → 세 채널 ============ */
+const PW=160,PH=120;
+const PHOTO=(function(){
+  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const x=cv.getContext('2d');
+  const disc=(cx,cy,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,6.2832);x.fill();};
+  const ell=(cx,cy,rx,ry,col,rot)=>{x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,rx,ry,rot||0,0,6.2832);x.fill();};
+  const g=x.createLinearGradient(0,0,0,80);g.addColorStop(0,'#3a86dc');g.addColorStop(1,'#c4e6f6');
+  x.fillStyle=g;x.fillRect(0,0,PW,PH);
+  disc(128,22,11,'#f7d046');
+  [[28,26,9],[38,21,11],[49,26,8],[38,30,8]].forEach(c=>disc(c[0],c[1],c[2],'#ffffff'));
+  ell(35,92,100,34,'#4a963c');ell(135,96,80,30,'#79b84b');
+  x.fillStyle='#5ea943';x.fillRect(0,92,PW,28);
+  ell(112,105,27,8,'#2a6ed4');
+  x.strokeStyle='#3a8a2e';x.lineWidth=3;x.beginPath();x.moveTo(62,108);x.lineTo(62,62);x.stroke();
+  ell(53,92,9,4,'#4b9d3a',-0.5);ell(71,86,9,4,'#4b9d3a',0.5);
+  for(let a=0;a<6;a++)disc(62+11*Math.cos(a*1.0472),52+11*Math.sin(a*1.0472),7.5,'#d8372c');
+  disc(62,52,6.5,'#f6c445');
+  disc(96,100,4.5,'#8b4fd2');disc(38,108,3.2,'#ffffff');
+  return {d:x.getImageData(0,0,PW,PH).data};
+})();
+const phAt=(i,j)=>{const p=4*(i*PW+j);return [PHOTO.d[p],PHOTO.d[p+1],PHOTO.d[p+2]];};
+function putPhoto(cv,fn,box){
+  cv.width=PW;cv.height=PH;const x=cv.getContext('2d');const id=x.createImageData(PW,PH);
+  for(let p=0;p<PW*PH;p++){const c=fn(PHOTO.d[4*p],PHOTO.d[4*p+1],PHOTO.d[4*p+2]);id.data[4*p]=c[0];id.data[4*p+1]=c[1];id.data[4*p+2]=c[2];id.data[4*p+3]=255;}
+  x.putImageData(id,0,0);
+  if(box){x.strokeStyle='#000';x.lineWidth=1;x.strokeRect(box[1]-.5,box[0]-.5,6,6);x.strokeStyle='#fff';x.strokeRect(box[1]+.5,box[0]+.5,4,4);}
 }
-function pick(i,j){
-  const c=PICA[i][j];
-  $('#g2info').innerHTML='제 <b>'+(i+1)+'</b>행 제 <b>'+(j+1)+'</b>열 픽셀 → (<i>r</i>, <i>g</i>, <i>b</i>) = '+trip(c)+
+function clickPos(cv,e){
+  const r=cv.getBoundingClientRect();
+  return [Math.floor((e.clientY-r.top)/r.height*PH),Math.floor((e.clientX-r.left)/r.width*PW)];
+}
+const MEANS=[0,1,2].map(k=>{let s=0;for(let p=0;p<PW*PH;p++)s+=PHOTO.d[4*p+k];return Math.round(s/(PW*PH));});
+const PZ={i:50,j:66};
+let chm=1;
+function renderPhoto(){
+  const box=[PZ.i,PZ.j];
+  putPhoto($('#sc0'),(r,g,b)=>[r,g,b],box);
+  [0,1,2].forEach(k=>{
+    putPhoto($('#sc'+(k+1)),(r,g,b)=>{const v=[r,g,b][k];return chm===1?chTint(v,k):[v,v,v];},box);
+    $('#mn'+k).textContent=MEANS[k];
+  });
+}
+function renderPz(){
+  const mk=(host,k)=>cgrid($(host),5,5,30,(i,j)=>{
+    const c=phAt(PZ.i+i,PZ.j+j);
+    if(k<0)return {bg:css(c)};
+    const t=chTint(c[k],k);return {bg:css(t),fg:txtOn(t),t:c[k]};
+  },(i,j)=>pzInfo(i,j));
+  mk('#pzC',-1);mk('#pzR',0);mk('#pzG',1);mk('#pzB',2);
+  pzInfo(2,2);
+}
+function pzInfo(i,j){
+  const c=phAt(PZ.i+i,PZ.j+j);
+  $('#pzInfo').innerHTML='확대한 그림의 제 <b>'+(i+1)+'</b>행 제 <b>'+(j+1)+'</b>열 → (<i>r</i>, <i>g</i>, <i>b</i>) = '+trip(c)+
     '<br><i>R</i>의 ('+(i+1)+', '+(j+1)+') 성분 = <b class="cr">'+c[0]+'</b>, <i>G</i>의 ('+(i+1)+', '+(j+1)+') 성분 = <b class="cgn">'+c[1]+'</b>, <i>B</i>의 ('+(i+1)+', '+(j+1)+') 성분 = <b class="cb">'+c[2]+'</b>';
 }
-chipsBuild($('#chChips'),['R 채널','G 채널','B 채널'],i=>{ch=i;renderA2();},0);
-renderA2();
+chipsBuild($('#chMode'),['채널을 색으로 보기','채널을 밝기(회색)로 보기'],i=>{chm=1-i;renderPhoto();},0);
+$('#sc0').style.cursor='crosshair';
+$('#sc0').addEventListener('click',e=>{
+  const p=clickPos($('#sc0'),e);PZ.i=Math.max(0,Math.min(PH-5,p[0]-2));PZ.j=Math.max(0,Math.min(PW-5,p[1]-2));
+  renderPhoto();renderPz();
+});
+renderPhoto();renderPz();
+mcBuild($('#mcA'),$('#mcAfb'),['R (빨강) 채널','G (초록) 채널','B (파랑) 채널','세 채널 모두 같다'],"24b2dd6816f89c7145d28ee874d3d1c9cab74bb660a0e25d2df7023f764bc65b",
+  '맞아요. 꽃은 빨강 (216, 55, 44)에 가까워서 R 값만 크고 G, B 값은 작아요. 그래서 R 채널 그림에서만 하얗게 밝게 보입니다.','꽃 색의 (r, g, b)에서 가장 큰 값은 어느 것일까요? 위 그림에서 꽃을 눌러 숫자를 확인해 보세요.');
+mcBuild($('#mcB'),$('#mcBfb'),['하늘보다 어둡게 보인다','하늘보다 밝게 보인다','하늘과 똑같이 보인다'],"1a6a9764942e392e297d9e305a05bf90eed076d2c061edfb5c5a5620d38f865e",
+  '맞아요. 해는 노랑 (247, 208, 70)이라 B 값이 작고, 하늘은 B 값이 커서(파란 하늘) B 채널 그림에서는 해가 하늘보다 어둡게 보입니다.','B 채널 그림에서 해와 하늘의 밝기를 다시 비교해 보세요. 노랑은 R, G를 켜고 B는 거의 끄는 색이에요.');
 
-/* ============ 2-2 직접 채우기 ============ */
+/* ============ 2-3 내가 행렬로 나누어 보기 (하트) ============ */
+const HEART=[".#.#.","#####","#####",".###.","..#.."];
+const HC=HEART.map(r=>[...r].map(c=>c==='#'?[255,0,0]:[255,255,255]));
 let fk=0;const fdone=[false,false,false];
 function renderFill(){
-  cgrid($('#g2p'),3,4,48,(i,j)=>({bg:css(PICB[i][j])}));
+  cgrid($('#g2p'),5,5,44,(i,j)=>({bg:css(HC[i][j])}));
   $('#fillT').textContent=NM[fk]+' 행렬을 채워 보세요';
   const host=$('#g2f');host.innerHTML='';const g=document.createElement('div');g.className='cg';
-  g.style.setProperty('--s','48px');g.style.gridTemplateColumns='repeat(4,var(--s))';
-  for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+  g.style.setProperty('--s','44px');g.style.gridTemplateColumns='repeat(5,var(--s))';
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){
     const d=document.createElement('div');d.className='c2';d.dataset.i=i;d.dataset.j=j;d.style.cursor='text';
     const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.dataset.i=i;inp.dataset.j=j;
     inp.oninput=()=>{inp.style.outline='';};
@@ -728,54 +826,124 @@ function renderFill(){
     g.appendChild(d);
   }
   host.appendChild(g);setFb($('#fillFb'),null,'');
-  document.querySelectorAll('#g2p .c2').forEach(d=>{const i=d.dataset.i,j=d.dataset.j;
-    d.onmouseenter=()=>hlAll('a2p',i,j,true);d.onmouseleave=()=>hlAll('a2p',i,j,false);});
 }
 chipsBuild($('#fillChips'),['R 행렬','G 행렬','B 행렬'],i=>{fk=i;renderFill();},0);
 renderFill();
 $('#fillChk').onclick=()=>{
   const ins=[...document.querySelectorAll('#g2f input')];
   if(ins.some(x=>x.value==='')){setFb($('#fillFb'),false,'모든 칸을 채워 주세요.');return;}
-  let bad=0;ins.forEach(x=>{const ok=+x.value===PICB[+x.dataset.i][+x.dataset.j][fk];x.style.outline=ok?'':'2px solid var(--bad)';if(!ok)bad++;});
+  let bad=0;ins.forEach(x=>{const ok=+x.value===HC[+x.dataset.i][+x.dataset.j][fk];x.style.outline=ok?'':'2px solid var(--bad)';if(!ok)bad++;});
   if(!bad){fdone[fk]=true;setFb($('#fillFb'),true,'정답! '+NM[fk]+' 행렬이에요. 각 픽셀 색의 '+NM[fk]+' 값만 모았어요.');}
-  else setFb($('#fillFb'),false,'틀린 칸이 '+bad+'개 있어요 (빨간 테두리). 위 색 표에서 그 색의 '+NM[fk]+' 값을 다시 찾아보세요.');
+  else setFb($('#fillFb'),false,'틀린 칸이 '+bad+'개 있어요 (빨간 테두리). 위 색 표에서 그 칸 색의 '+NM[fk]+' 값을 다시 찾아보세요.');
   $('#fillDone').textContent='R · G · B 중 맞힌 행렬 '+fdone.filter(Boolean).length+'개';
 };
 const fs=$('#fillShow');if(fs)fs.onclick=()=>{
-  document.querySelectorAll('#g2f input').forEach(x=>{x.value=PICB[+x.dataset.i][+x.dataset.j][fk];});
+  document.querySelectorAll('#g2f input').forEach(x=>{x.value=HC[+x.dataset.i][+x.dataset.j][fk];});
 };
 
-/* ============ 활동 3: 합성 ============ */
-const IMG1=[];for(let i=0;i<5;i++){IMG1.push([]);for(let j=0;j<5;j++)IMG1[i].push((i<3&&j<3)?[255,0,0]:[0,0,0]);}
-const C2=[{n:'이미지 2 = 파랑',c:[0,0,255]},{n:'이미지 2 = 초록',c:[0,255,0]}];
-let c2i=0,c3=0;
-function img2(){const a=[];for(let i=0;i<5;i++){a.push([]);for(let j=0;j<5;j++){
-  a[i].push((i>=1&&i<=3&&j>=1&&j<=3)?C2[c2i].c:((i===0&&j===0)?[255,0,0]:[0,0,0]));}}return a;}
-function renderMix(){
-  const A=IMG1,B=img2(),S=[],raw=[];
-  for(let i=0;i<5;i++){S.push([]);raw.push([]);for(let j=0;j<5;j++){raw[i].push(A[i][j].map((v,k)=>v+B[i][j][k]));S[i].push(raw[i][j].map(clamp));}}
-  const colorFn=P=>(i,j)=>({bg:css(P[i][j])});
-  cgrid($('#m1'),5,5,34,colorFn(A));cgrid($('#m2'),5,5,34,colorFn(B));
-  cgrid($('#m3'),5,5,34,(i,j)=>({bg:css(S[i][j]),cls:raw[i][j].some(v=>v>255)?'clip':'',title:'계산 '+raw[i][j].join(', ')+' → '+S[i][j].join(', ')}));
-  $('#chCap').innerHTML='<b>'+NM[c3]+' 채널</b>만 뽑아 숫자로 보기';
-  const numFn=P=>(i,j)=>{const v=P[i][j][c3],c=chTint(v,c3);return {bg:css(c),fg:txtOn(c),t:v};};
-  $('#n1c').textContent=NM[c3]+'₁';$('#n2c').textContent=NM[c3]+'₂';$('#n3c').textContent=NM[c3]+'₁ + '+NM[c3]+'₂';
-  cgrid($('#n1'),5,5,34,numFn(A));cgrid($('#n2'),5,5,34,numFn(B));
-  cgrid($('#n3'),5,5,34,(i,j)=>{const v=raw[i][j][c3],o=S[i][j][c3],c=chTint(o,c3);return {bg:css(c),fg:txtOn(c),t:o,cls:v>255?'clip':'',title:'계산 '+v+(v>255?' → 255로 처리':'')};});
-  const o=S[1][1],a=A[1][1],b=B[1][1];
-  $('#mixInfo').innerHTML='겹친 칸(제 2행 제 2열): '+trip(a)+' + '+trip(b)+' = '+trip(o)+
-    '<br>제 1행 제 1열: '+trip(A[0][0])+' + '+trip(B[0][0])+' → 계산 결과 '+raw[0][0].join(', ')+' → 저장 값 '+trip(S[0][0]);
+/* ============ 3-1 채널 조작실 ============ */
+const MX={on:[true,true,true],src:[0,1,2],off:[0,0,0]};
+const MXP={i:54,j:76};
+function applyMix(r,g,b){const v=[r,g,b];return [0,1,2].map(k=>MX.on[k]?clamp(v[MX.src[k]]+MX.off[k]):0);}
+function buildMxRows(){
+  const h=$('#mxRows');h.innerHTML='';
+  [['R','r'],['G','g'],['B','b']].forEach((c,k)=>{
+    const d=document.createElement('div');d.className='mrow';
+    d.innerHTML='<b class="'+c[1]+'">'+c[0]+' 자리</b>'+
+      '<label><input type="checkbox" data-k="'+k+'" class="mon"> 켜기</label>'+
+      '<label>넣을 채널 <select data-k="'+k+'" class="msrc"><option value="0">R</option><option value="1">G</option><option value="2">B</option></select></label>'+
+      '<label>더할 값 <input type="range" min="-100" max="100" step="10" value="0" data-k="'+k+'" class="moff"> <span class="hint" style="font-family:var(--mono)">0</span></label>';
+    h.appendChild(d);
+  });
+  h.querySelectorAll('.mon').forEach(e=>e.onchange=()=>{MX.on[+e.dataset.k]=e.checked;renderMix();});
+  h.querySelectorAll('.msrc').forEach(e=>e.onchange=()=>{MX.src[+e.dataset.k]=+e.value;renderMix();});
+  h.querySelectorAll('.moff').forEach(e=>e.oninput=()=>{MX.off[+e.dataset.k]=+e.value;e.nextElementSibling.textContent=(+e.value>0?'+':'')+e.value;renderMix();});
 }
-chipsBuild($('#c2Chips'),C2.map(x=>x.n),i=>{c2i=i;renderMix();},0);
-chipsBuild($('#c3Chips'),['R 채널 보기','G 채널 보기','B 채널 보기'],i=>{c3=i;renderMix();},0);
-renderMix();
-mcBuild($('#mc2'),$('#mc2fb'),['(255, 0, 0)  빨강','(0, 255, 0)  초록','(255, 255, 0)  노랑','(255, 255, 255)  하양'],"44f8acd4b8930f64b9c05567b23465540de4c264d4b1bdf4e4715267bfab9a3b",
-  '맞아요. R은 255 + 0, G는 0 + 255, B는 0 + 0이므로 (255, 255, 0), 노랑이에요.','R, G, B를 따로따로 더해 보세요. 위에서 “이미지 2 = 초록”을 눌러 확인할 수 있어요.');
-$('#cl1chk').onclick=()=>{
-  const v=$('#cl1').value;if(v==='')return setFb($('#cl1fb'),false,'수를 적어 주세요.');
-  if(H(v)==="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f")setFb($('#cl1fb'),true,'정답! 510은 255를 넘으므로 255로 처리됩니다. (클리핑)');
-  else setFb($('#cl1fb'),false,'0~255만 쓸 수 있어요. 255를 넘는 값은 어떻게 처리했는지 떠올려 보세요.');
+function syncMx(){
+  document.querySelectorAll('#mxRows .mon').forEach(e=>{e.checked=MX.on[+e.dataset.k];});
+  document.querySelectorAll('#mxRows .msrc').forEach(e=>{e.value=MX.src[+e.dataset.k];});
+  document.querySelectorAll('#mxRows .moff').forEach(e=>{e.value=MX.off[+e.dataset.k];e.nextElementSibling.textContent=(MX.off[+e.dataset.k]>0?'+':'')+MX.off[+e.dataset.k];});
+}
+function renderMix(){
+  putPhoto($('#mxOrig'),(r,g,b)=>[r,g,b],[MXP.i-2,MXP.j-2]);
+  putPhoto($('#mxRes'),applyMix,[MXP.i-2,MXP.j-2]);
+  const c=phAt(MXP.i,MXP.j),o=applyMix(c[0],c[1],c[2]);
+  $('#mxInfo').innerHTML='눌러 본 점(제 '+(MXP.i+1)+'행 제 '+(MXP.j+1)+'열): 원본 '+trip(c)+' → 결과 '+trip(o)+
+    ' <span class="dot" style="background:'+css(c)+'"></span>→<span class="dot" style="background:'+css(o)+';margin-left:.3rem"></span>';
+}
+const MXPRE=[
+  ['원본',{on:[1,1,1],src:[0,1,2],off:[0,0,0]}],
+  ['R만 켜기',{on:[1,0,0],src:[0,1,2],off:[0,0,0]}],
+  ['G만 켜기',{on:[0,1,0],src:[0,1,2],off:[0,0,0]}],
+  ['B만 켜기',{on:[0,0,1],src:[0,1,2],off:[0,0,0]}],
+  ['B 끄기',{on:[1,1,0],src:[0,1,2],off:[0,0,0]}],
+  ['R ↔ B 바꾸기',{on:[1,1,1],src:[2,1,0],off:[0,0,0]}],
+  ['따뜻한 필터',{on:[1,1,1],src:[0,1,2],off:[40,0,-40]}],
+  ['차가운 필터',{on:[1,1,1],src:[0,1,2],off:[-40,0,40]}]
+];
+buildMxRows();
+chipsBuild($('#mxPre'),MXPRE.map(p=>p[0]),i=>{const p=MXPRE[i][1];MX.on=p.on.map(Boolean);MX.src=p.src.slice();MX.off=p.off.slice();syncMx();renderMix();},0);
+['#mxOrig','#mxRes'].forEach(id=>{const cv=$(id);cv.style.cursor='crosshair';cv.addEventListener('click',e=>{const p=clickPos(cv,e);MXP.i=Math.max(2,Math.min(PH-3,p[0]));MXP.j=Math.max(2,Math.min(PW-3,p[1]));renderMix();});});
+syncMx();renderMix();
+mcBuild($('#mcC'),$('#mcCfb'),['노랑','하늘색(시안)','자홍색(마젠타)','검정'],"abfa58fa6970af91e0a0350c37c888370d88e9e136bb4d567c67cfc497a767ae",
+  '맞아요. 구름은 하양 (255, 255, 255)인데 B를 0으로 만들면 (255, 255, 0), 즉 노랑이 돼요. 위에서 “B 끄기”를 눌러 확인해 보세요.','구름은 R, G, B가 모두 255인 하양이에요. 여기서 B만 빠지면 R과 G만 남습니다. (빨강 + 초록 = ?)');
+mcBuild($('#mcD'),$('#mcDfb'),['파랑','초록','노랑','그대로 빨강'],"5751d675c232e47a836a3625e9701b742a81735f269223f7f910f5e35a46446c",
+  '맞아요. 꽃의 (216, 55, 44)에서 R과 B를 서로 바꾸면 (44, 55, 216)이 되어 파란 꽃이 됩니다.','“R ↔ B 바꾸기” 버튼을 눌러 꽃의 색을 확인하고, (r, g, b) 숫자가 어떻게 달라졌는지 보세요.');
+
+/* ============ 3-2 세 행렬 → 그림 ============ */
+const P8={'빨강':[255,0,0],'초록':[0,255,0],'파랑':[0,0,255],'노랑':[255,255,0],'시안':[0,255,255],'마젠타':[255,0,255],'하양':[255,255,255],'검정':[0,0,0]};
+const P8K=Object.keys(P8);
+const FLAG=[["빨강","빨강","노랑","노랑"],["빨강","하양","하양","노랑"],["파랑","하양","하양","초록"],["파랑","파랑","초록","초록"]].map(r=>r.map(n=>P8[n]));
+let flSel=0;let flMe=FLAG.map(r=>r.map(()=>null));
+function numMx(host,P,k,n){
+  cgrid($(host),n,n,40,(i,j)=>{const v=P[i][j][k],t=chTint(v,k);return {bg:css(t),fg:txtOn(t),t:v};});
+}
+function renderFl(){
+  [0,1,2].forEach(k=>numMx(['#flR','#flG','#flB'][k],FLAG,k,4));
+  cgrid($('#flMe'),4,4,52,(i,j)=>{const c=flMe[i][j];return c?{bg:css(P8[c]),fg:txtOn(P8[c])}:{bg:'var(--panel)',t:'?',fg:'var(--muted)'};},
+    (i,j)=>{flMe[i][j]=P8K[flSel];renderFl();setFb($('#flFb'),null,'');});
+}
+chipsBuild($('#flPal'),P8K,i=>{flSel=i;},0);
+renderFl();
+$('#flChk').onclick=()=>{
+  let bad=0,blank=0;
+  FLAG.forEach((r,i)=>r.forEach((c,j)=>{const m=flMe[i][j];if(!m)blank++;else if(P8[m].some((v,k)=>v!==c[k]))bad++;}));
+  if(blank)return setFb($('#flFb'),false,'아직 칠하지 않은 칸이 '+blank+'개 있어요.');
+  if(!bad)setFb($('#flFb'),true,'정답! 세 행렬의 같은 자리를 모아 읽어서 색을 알아냈어요.');
+  else setFb($('#flFb'),false,'색이 다른 칸이 '+bad+'개 있어요. 틀린 칸이라고 생각되는 자리의 R, G, B 값을 세 표에서 차례로 읽어 (r, g, b)를 만들어 보세요.');
 };
+$('#flClr').onclick=()=>{flMe=FLAG.map(r=>r.map(()=>null));renderFl();setFb($('#flFb'),null,'');};
+const fsw=$('#flShow');if(fsw)fsw.onclick=()=>{
+  flMe=FLAG.map(r=>r.map(c=>P8K.find(n=>P8[n].every((v,k)=>v===c[k]))));renderFl();
+};
+
+/* ============ 판정 문제 ============ */
+window.__prDone=0;const prOk=[false,false,false];
+function prMark(i){if(!prOk[i]){prOk[i]=true;window.__prDone++;if(window.__navUpd)window.__navUpd();}}
+mcBuild($('#prA'),$('#prAfb'),['2,073,600개','6,220,800개','1,920개','518,400개'],"f0be2d511ac01d698990a0bae8699b6f571b1d542c8046cc0a4ba92eab5193d8",
+  '맞아요. 한 채널에 1920 × 1080 = 2,073,600개의 수가 필요하고, R, G, B 세 장이므로 2,073,600 × 3 = 6,220,800개입니다.','컬러 사진은 R, G, B 세 행렬이 필요해요. 행렬 한 장에는 수가 몇 개 있을까요?');
+(function(){const h=$('#prA');[...h.children].forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('ok'))prMark(0);}));})();
+mcBuild($('#prB'),$('#prBfb'),['모두 흰색','모두 검은색','회색조 이미지','알 수 없다'],"a3fa6d4aebc3de8a1e4571981e2dc73e1f8652f89200f6d3d253890c5450712e",
+  '맞아요. 모든 픽셀에서 r = g = b이므로 각 픽셀이 회색(0이면 검정, 255이면 하양)입니다. 값에 따라 밝고 어두운 회색조 이미지가 돼요.','R, G, B 값이 같은 픽셀의 색을 떠올려 보세요. (128, 128, 128)은 무슨 색이었죠?');
+(function(){const h=$('#prB');[...h.children].forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('ok'))prMark(1);}));})();
+(function(){
+  const R=[[255,0,255],[0,255,0],[255,0,0]],G=[[0,0,0],[255,255,0],[0,0,255]],B=[[255,0,255],[0,0,255],[0,255,0]];
+  const mk=(host,M,k)=>cgrid($(host),3,3,40,(i,j)=>{const v=M[i][j],t=chTint(v,k);return {bg:css(t),fg:txtOn(t),t:v};});
+  mk('#prR',R,0);mk('#prG',G,1);mk('#prBm',B,2);
+  const sel=new Set();const host=$('#prPos');
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='('+(i+1)+', '+(j+1)+')';
+    b.onclick=()=>{const key=i+','+j;if(sel.has(key)){sel.delete(key);b.classList.remove('on');}else{sel.add(key);b.classList.add('on');}setFb($('#prCfb'),null,'');};
+    host.appendChild(b);
+  }
+  $('#prChk').onclick=()=>{
+    const want=new Set();for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(R[i][j]===255&&G[i][j]===0&&B[i][j]===255)want.add(i+','+j);
+    const ok=sel.size===want.size&&[...sel].every(x=>want.has(x));
+    if(ok){setFb($('#prCfb'),true,'정답! 세 행렬의 같은 자리를 모아 (255, 0, 255)가 되는 칸을 모두 찾았어요.');prMark(2);}
+    else if(sel.size===0)setFb($('#prCfb'),false,'자리를 골라 주세요.');
+    else setFb($('#prCfb'),false,'다시 확인해 보세요. 각 자리에서 R, G, B 세 값을 모두 읽고, (255, 0, 255)와 같은지 비교합니다. 해당하는 자리는 한 곳이 아닐 수 있어요.');
+  };
+})();
 
 /* ============ 활동 4: 회색조 변환 ============ */
 const GN=32,GD=192;
@@ -857,6 +1025,22 @@ $('#cl2chk').onclick=()=>{
   });
   upd();
 })();
+
+
+/* 단계 체크 */
+window.__navUpd=function(){
+  if(window.__TEACHER)return;
+  const secs={p0:'p0',p1:'p1',p2:'p2',p3:'p3',p4:'p4',p5:'p5',p6:'p6'};
+  Object.keys(secs).forEach(id=>{
+    const a=document.querySelector('.steps a[href="#'+id+'"]');if(!a)return;
+    const sec=document.getElementById(id);const cz=[...sec.querySelectorAll('input.cz')];
+    let ok=cz.length>0&&cz.every(x=>x.classList.contains('ok'));
+    if(id==='p6')ok=ok||false;
+    if(id==='p6')ok=(window.__prDone||0)>=3;
+    a.classList.toggle('done',ok);
+  });
+};
+setInterval(window.__navUpd,600);
 
 })();
 </script>
