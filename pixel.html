@@ -96,9 +96,26 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 :root[data-theme=dark] .btn.primary,:root[data-theme=dark] .chip.on{color:#0d1117}
 :root[data-theme=dark] .mx .c.sel{color:#0d1117}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary,:root:not([data-theme=light]) .chip.on,:root:not([data-theme=light]) .mx .c.sel{color:#0d1117}}
+.cz{width:6em;border:none;border-bottom:2px solid var(--accent);border-radius:0;background:var(--accent-soft);color:var(--fg);text-align:center;font-family:inherit;font-size:1em;padding:.05rem .3rem;min-height:0;margin:0 .15rem;font-weight:700}
+.cz:focus{outline:none;background:var(--card);box-shadow:0 0 0 2px var(--accent)}
+.cz.ok{border-bottom-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.cz.try{border-bottom-color:var(--bad);background:var(--bad-soft)}
+.cz-ans{border-bottom:2px solid var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700;padding:0 .35rem;border-radius:4px;margin:0 .1rem}
+.bank{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.2rem 0 .8rem;padding:.5rem .7rem;border:1px dashed var(--line);border-radius:10px;font-size:.92rem}
+.bank b{margin-right:.3rem}
+.bank span{background:var(--panel);border-radius:999px;padding:.05rem .65rem;font-family:var(--mono)}
+.czstat{margin-left:auto;white-space:nowrap;align-self:center;font-size:.85rem;color:var(--muted);padding-left:.6rem}
+.czstat.done{color:var(--ok);font-weight:700}
+.tbar{background:#7a1f5c;color:#fff;padding:.5rem 1rem;text-align:center;font-size:.92rem}
+.tbar a{color:#ffd9f0}
+.tans{margin-left:.5rem;font-size:.85rem;color:var(--ok);font-weight:700}
+.opt.key{border-color:var(--ok);background:var(--ok-soft)}
+.tnote h3{margin-top:1.1rem}
+.tnote ul{margin:.3rem 0 .3rem 1.2rem;padding:0}
 </style>
 </head>
 <body>
+
 
 <header class="hero">
   <div class="wrap">
@@ -121,6 +138,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
   <a href="#p1">활동 1 · 픽셀과 이진행렬</a>
   <a href="#p2">활동 2 · 회색조와 해상도</a>
   <a href="#p3">정리</a>
+  <span class="czstat" id="czStat"></span>
 </div></nav>
 
 <main class="wrap">
@@ -132,9 +150,10 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 
   <div class="card">
     <h3><span class="badge">개념</span>행렬의 뜻과 용어</h3>
-    <p>수나 문자를 직사각형 모양으로 배열하여 괄호로 묶은 것을 <b>행렬</b>이라 하고, 배열된 각각의 수를 행렬의 <b>성분</b>이라 합니다.
-       가로줄을 <b>행</b>(위에서부터 제1행, 제2행, …), 세로줄을 <b>열</b>(왼쪽에서부터 제1열, 제2열, …)이라 합니다.</p>
-    <p>행이 <i>m</i>개, 열이 <i>n</i>개인 행렬을 <b><i>m</i> × <i>n</i> 행렬</b>이라 하고, 제 <i>i</i>행 제 <i>j</i>열에 있는 성분을
+    <div class="bank"><b>낱말 상자</b><span>행</span><span>열</span><span>성분</span><span>행렬</span><span>m × n</span><span>대각선</span></div>
+    <p>수나 문자를 직사각형 모양으로 배열하여 괄호로 묶은 것을 <input class="cz" type="text" data-h="1c893104baac62ddeeadc02f6f63e8f9362294cf26492ccf3e9a5d65049bf30b" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이라 하고, 배열된 각각의 수를 행렬의 <input class="cz" type="text" data-h="bbc03679c784a7688f855d7ea290500d14b271ec9aa15767b36b2bf390f05fc7" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이라 합니다.
+       가로줄을 <input class="cz" type="text" data-h="fc48bc81cceacc6d7c33b88d5d10d4c5a090e141aa61cc7f9cc66a47276f7365" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(위에서부터 제1행, 제2행, …), 세로줄을 <input class="cz" type="text" data-h="6f4112362e973dd65e6529161511e93452b838bedb42e4172f33aaca18925fe7" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(왼쪽에서부터 제1열, 제2열, …)이라 합니다.</p>
+    <p>행이 <i>m</i>개, 열이 <i>n</i>개인 행렬을 <input class="cz" type="text" data-h="53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5,53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5,53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 행렬이라 하고, 제 <i>i</i>행 제 <i>j</i>열에 있는 성분을
        <b><i>a</i><sub><i>ij</i></sub></b>로 나타냅니다. <span class="hint">(행이 먼저, 열이 나중입니다.)</span></p>
 
     <div class="row">
@@ -176,8 +195,9 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
       <div class="col">
         <div class="key" id="zoomInfo">그림 위에 마우스를 올려 보세요.<br>(터치 화면에서는 칸을 눌러 보세요.)</div>
         <p>그림을 아주 크게 확대하면 더 쪼갤 수 없는 <b>작은 네모 칸</b>들이 보입니다.
-           이 칸 하나하나를 <b>픽셀</b>(pixel, 화소)이라 하고, 그림은 픽셀이 가로·세로로 늘어선 <b>격자</b>입니다.</p>
-        <p class="hint">이 그림의 픽셀은 모두 몇 개일까요? 가로 16칸 × 세로 16칸 = 256개입니다.</p>
+           이 칸 하나하나를 <input class="cz" type="text" data-h="e2ce8ac8acb5437ce8643c683740ee0a6069b0ec23e47165c7cf7263f0a46844" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(pixel, 화소)이라 하고, 그림은 픽셀이 가로·세로로 늘어선 <input class="cz" type="text" data-h="09e834f4b10ac24b1e8f62513c5c0e4d9d9f973abd4c8354a1d878388f2891a7" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">입니다.</p>
+        <div class="bank"><b>낱말 상자</b><span>픽셀</span><span>격자</span><span>성분</span><span>해상도</span></div>
+        <p>이 그림의 픽셀은 모두 몇 개일까요? 가로 16칸 × 세로 16칸 = <input class="cz" type="text" data-h="51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">개</p>
       </div>
     </div>
   </div>
@@ -190,8 +210,9 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
     <p><button class="btn primary" id="ruleBtn">제출</button> <span class="hint">제출하면 아래 활동이 열립니다.</span></p>
     <div class="key" id="ruleReveal" hidden>
       <b>컴퓨터 화면의 약속</b><br>
-      · 각 픽셀(칸)에 <b>수 하나</b>를 대응시키고, 그 수들을 그림과 같은 모양으로 늘어놓습니다. 이것이 곧 <b>행렬</b>입니다.<br>
-      · 검은색과 흰색 두 가지만 쓰는 그림은 <b>검은색 = 0, 흰색 = 1</b> 로 약속합니다. 이렇게 0과 1만으로 이루어진 행렬을 <b>이진행렬</b>이라 합니다.<br>
+      · 각 픽셀(칸)에 <input class="cz" type="text" data-h="dcd19f5b5caac9771378e393a0d5764a04c612d4573194f1b63cd13faf9fd496" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 하나를 대응시키고, 그 수들을 그림과 같은 모양으로 늘어놓습니다. 이것이 곧 <input class="cz" type="text" data-h="1c893104baac62ddeeadc02f6f63e8f9362294cf26492ccf3e9a5d65049bf30b" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">입니다.<br>
+      · 검은색과 흰색 두 가지만 쓰는 그림은 <b>검은색 = 0, 흰색 = 1</b> 로 약속합니다. 이렇게 0과 1만으로 이루어진 행렬을 <input class="cz" type="text" data-h="363b5c078d93bdd0890a574e72b09ead4bf1ecb1f8b8cd3804f916cca02164b1" style="width:6.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이라 합니다.<br>
+      <span class="hint">낱말 상자 — 수 · 행렬 · 이진행렬 · 회색조</span><br>
       <span class="hint">※ 밝기가 클수록 큰 수가 되도록 정한 약속입니다. 활동 2의 회색조(0 = 검정 ~ 255 = 흰색)와 같은 방향입니다.</span>
     </div>
   </div>
@@ -214,7 +235,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
     </div>
     <p style="margin-top:.8rem" id="a13btns">
       <button class="btn primary" id="grade">채점</button>
-      <button class="btn" id="showAns">정답 보기</button>
+      
       <button class="btn" id="clearAll">모두 지우기</button>
       <span class="hint" id="solvedTxt" style="margin-left:.6rem">맞힌 무늬 0개</span>
     </p>
@@ -225,9 +246,9 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
   <div class="card" id="a13sum">
     <h3><span class="badge">정리</span>그림 = 픽셀의 격자 = 행렬</h3>
     <div class="key">
-      · 그림의 <b>가로줄</b> 하나는 행렬의 <b>행</b>, 세로줄 하나는 <b>열</b>에 대응합니다.<br>
-      · 그림이 가로 <i>n</i>칸, 세로 <i>m</i>칸이면 그 그림은 <b><i>m</i> × <i>n</i> 행렬</b>로 나타납니다. (세로 ↔ 행이 먼저)<br>
-      · 픽셀의 밝기(검정/흰색)가 행렬의 <b>성분</b>(0/1)이 됩니다.
+      · 그림의 가로줄 하나는 행렬의 <input class="cz" type="text" data-h="fc48bc81cceacc6d7c33b88d5d10d4c5a090e141aa61cc7f9cc66a47276f7365" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 세로줄 하나는 <input class="cz" type="text" data-h="6f4112362e973dd65e6529161511e93452b838bedb42e4172f33aaca18925fe7" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">에 대응합니다.<br>
+      · 그림이 가로 <i>n</i>칸, 세로 <i>m</i>칸이면 그 그림은 <input class="cz" type="text" data-h="53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5,53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5,53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 행렬로 나타납니다. (세로 ↔ 행이 먼저)<br>
+      · 픽셀의 밝기(검정/흰색)가 행렬의 <input class="cz" type="text" data-h="bbc03679c784a7688f855d7ea290500d14b271ec9aa15767b36b2bf390f05fc7" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(0/1)이 됩니다.
     </div>
   </div>
 
@@ -308,8 +329,8 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
       </div>
     </div>
     <div class="key">
-      <b>회색조 행렬</b> — 성분이 0부터 255까지의 정수. <b>0은 검은색, 255는 흰색</b>이고, 그 사이는 점점 밝아지는 회색입니다.
-      (0~255 = 256단계)
+      <b>회색조 행렬</b> — 성분이 0부터 <input class="cz" type="text" data-h="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">까지의 정수. 0은 <input class="cz" type="text" data-h="efd2ae43a0cf5f1a04ebbdc5636f3181c6219721f98318ac749a20b8c4b04c13" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 255는 <input class="cz" type="text" data-h="a1e63f0c6f7b24bd41a451b928ff771c03519aad4996660a3b106fb0de0a44f3" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이고, 그 사이는 점점 밝아지는 회색입니다.
+      (0~255 = <input class="cz" type="text" data-h="51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">단계)
     </div>
     <details><summary>더 알아보기 — 왜 하필 255일까?</summary>
       <p>컴퓨터는 수를 2진법으로 저장합니다. 한 픽셀의 밝기에 2<sup>8</sup> = 256가지 값(0~255)을 쓰기로 약속하면 딱 1바이트(8비트)가 되어 저장하기 편리합니다.</p>
@@ -321,7 +342,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 
   <div class="card">
     <h3><span class="badge">2-3</span>얼마나 촘촘하게 나눌까 — 해상도</h3>
-    <p>같은 사진을 <b>가로 × 세로 몇 칸</b>으로 나눌지가 <b>해상도</b>입니다. 해상도를 바꾸면 행렬의 크기가 어떻게 달라지는지 봅시다. (밝기는 256단계 그대로)</p>
+    <p>같은 사진을 <b>가로 × 세로 몇 칸</b>으로 나눌지가 <input class="cz" type="text" data-h="180a54673a247005d4a1a6d42bac4b64d4ab2ff9ef1adef8db9b24ab1d6ce6cf" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">입니다. 해상도를 바꾸면 행렬의 크기가 어떻게 달라지는지 봅시다. (밝기는 256단계 그대로)</p>
     <div class="chips" id="resChips"></div>
     <div class="row">
       <div class="col" style="flex:0 0 auto"><canvas id="resCv" class="pix"></canvas></div>
@@ -348,14 +369,14 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
   <div class="card">
     <table class="cmp">
       <tr><th></th><th>이진행렬</th><th>회색조 행렬</th></tr>
-      <tr><td>성분의 값</td><td>0, 1 (2가지)</td><td>0~255 (256가지)</td></tr>
+      <tr><td>성분의 값</td><td>0, 1 (<input class="cz" type="text" data-h="d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">가지)</td><td>0~255 (<input class="cz" type="text" data-h="51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">가지)</td></tr>
       <tr><td>나타내는 밝기</td><td>검은색 · 흰색뿐</td><td>검은색 ~ 회색 ~ 흰색</td></tr>
       <tr><td>잘 나타내는 것</td><td>간단한 무늬·글자</td><td>사진의 명암·입체감</td></tr>
     </table>
     <div class="key" style="margin-top:1rem">
       <b>이미지 = 픽셀의 밝기 값을 성분으로 하는 행렬</b><br>
-      · <b>해상도</b>(칸을 얼마나 촘촘히 나눌까)가 높을수록 행렬이 커지고 성분의 개수가 늘어납니다. (가로 × 세로 개)<br>
-      · <b>밝기 단계</b>(한 칸의 밝기를 얼마나 세밀하게 나눌까)가 많을수록 사진이 자연스러워집니다. (회색조: 256단계)
+      · <input class="cz" type="text" data-h="180a54673a247005d4a1a6d42bac4b64d4ab2ff9ef1adef8db9b24ab1d6ce6cf" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(칸을 얼마나 촘촘히 나눌까)가 높을수록 행렬이 커지고 성분의 개수가 늘어납니다. (가로 × 세로 개)<br>
+      · <input class="cz" type="text" data-h="b5e763d56b7dd3457626b67fe382f1551d8703251fa2173998922db03679f20e,b5e763d56b7dd3457626b67fe382f1551d8703251fa2173998922db03679f20e,5c7212a3a6713e253c60ab20a46aca42c91790a4d22d9a70a0c00016825daf3b" style="width:10.8em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(한 칸의 밝기를 얼마나 세밀하게 나눌까)가 많을수록 사진이 자연스러워집니다. (회색조: 256단계)
     </div>
   </div>
 
@@ -364,9 +385,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
     <p>① 사진을 더 정확하게 나타내려면 무엇을 늘려야 하는지 <b>두 가지</b> 적어 보세요.<br>
        ② 이진행렬로는 사진을 나타내기 어려운 까닭을 적어 보세요.</p>
     <textarea id="refl" placeholder="내 생각을 적어 보세요."></textarea>
-    <details><summary>예시 답안 보기</summary>
-      <p>① 해상도(픽셀 수)와 밝기의 단계 수를 늘린다. ② 이진행렬은 검은색과 흰색 두 가지 밝기만 나타낼 수 있어서 사진의 미세한 명암 차이와 입체감을 표현할 수 없다.</p>
-    </details>
+
   </div>
 
   <div class="key">
@@ -378,21 +397,48 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 <footer>
   인공지능 수학 · 이미지 데이터 처리 1차시 활동 자료. 이 페이지는 서버 없이 브라우저에서만 동작하며, 기본 이미지는 코드로 직접 만든 것입니다.
 </footer>
+
 </main>
 
 <script>
 (function(){
 'use strict';
+const TEACHER=window.__TEACHER===true;
 const $=(s,r)=>(r||document).querySelector(s);
+/* 정답 확인용 해시 (SHA-256) — 학생용 화면에는 정답 글자 대신 이 값만 들어 있다 */
+const K256=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(str){
+  const m=new TextEncoder().encode(str),l=m.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);
+  b.set(m);b[l]=0x80;const dv=new DataView(b.buffer);
+  dv.setUint32(n-4,(l*8)>>>0);dv.setUint32(n-8,Math.floor(l*8/4294967296));
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(o+4*i);
+    for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(c,17)^r(c,19)^(c>>>10)))>>>0;}
+    let A=h[0],B=h[1],C=h[2],D=h[3],E=h[4],F=h[5],G=h[6],Q=h[7];
+    for(let i=0;i<64;i++){
+      const t1=(Q+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K256[i]+w[i])>>>0;
+      const t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))>>>0;
+      Q=G;G=F;F=E;E=(D+t1)>>>0;D=C;C=B;B=A;A=(t1+t2)>>>0;
+    }
+    h=[h[0]+A,h[1]+B,h[2]+C,h[3]+D,h[4]+E,h[5]+F,h[6]+G,h[7]+Q].map(x=>x>>>0);
+  }
+  return h.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+function normAns(s){return String(s).trim().toLowerCase().replace(/[\s_·.,]/g,'').replace(/[×*]/g,'x');}
+function H(s){return sha256(normAns(s));}
 const rnd=n=>Math.floor(Math.random()*n);
 function setFb(el,ok,msg){el.className='fb '+(ok===null?'':(ok?'ok':'no'));el.innerHTML=msg||'';}
 function mcBuild(host,fbEl,opts,correct,okMsg,noMsg){
   host.innerHTML='';
+  const isOk=i=>typeof correct==='string'?H(opts[i])===correct:i===correct;
   opts.forEach((t,i)=>{
     const b=document.createElement('button');b.className='opt';b.textContent=t;
+    if(TEACHER&&isOk(i)){b.classList.add('key');b.textContent=t+'  ✔ 정답';}
     b.onclick=()=>{
       [...host.children].forEach(x=>x.classList.remove('ok','no'));
-      if(i===correct){b.classList.add('ok');setFb(fbEl,true,okMsg);}
+      if(isOk(i)){b.classList.add('ok');setFb(fbEl,true,okMsg);}
       else{b.classList.add('no');setFb(fbEl,false,typeof noMsg==='function'?noMsg(i):noMsg);}
     };
     host.appendChild(b);
@@ -544,7 +590,7 @@ function loadPat(k){
   T.idx=k;T.revealed=false;const p=PATS[k];setFb($('#gradeFb'),null,'');
   const isDraw=!!p.draw;
   $('#drawOpts').hidden=!isDraw;
-  $('#grade').hidden=isDraw;$('#showAns').hidden=isDraw;$('#clearAll').hidden=isDraw;
+  $('#grade').hidden=isDraw;if($('#showAns'))$('#showAns').hidden=isDraw;$('#clearAll').hidden=isDraw;
   if(isDraw){
     const s=+$('#drawSize').value;T.m=T.n=s;
     T.draw=Array.from({length:s},()=>Array(s).fill(1));
@@ -573,7 +619,7 @@ $('#grade').onclick=()=>{
     setFb($('#gradeFb'),false,'틀린 칸이 '+bad+'개 있어요 (빨간 테두리). '+(blank?'아직 비어 있는 칸도 '+blank+'개 있습니다. ':'')+'왼쪽 그림에서 같은 자리를 다시 확인해 보세요. 검은색은 0, 흰색은 1입니다.');
   }
 };
-$('#showAns').onclick=()=>{
+if($('#showAns'))$('#showAns').onclick=()=>{
   T.revealed=true;T.user=T.ans.map(r=>r.slice());renderRight();setFb($('#gradeFb'),null,'');
 };
 $('#clearAll').onclick=()=>{T.revealed=false;T.user=Array.from({length:T.m},()=>Array(T.n).fill(null));renderRight();setFb($('#gradeFb'),null,'');};
@@ -608,7 +654,7 @@ $('#paintChk').onclick=()=>{
   else setFb($('#paintFb'),false,'다른 칸이 '+bad+'개 있어요. 행렬에서 0인 칸은 검은색, 1인 칸은 흰색이어야 합니다.');
 };
 loadPaint(0);
-mcBuild($('#mc1'),$('#mc1fb'),['전부 검은색','전부 흰색','검은색과 흰색이 번갈아 나타난 그림','알 수 없다'],1,
+mcBuild($('#mc1'),$('#mc1fb'),['전부 검은색','전부 흰색','검은색과 흰색이 번갈아 나타난 그림','알 수 없다'],"13dce6b34f9af9fe617cd166192e568b3e36c65cdcaae3af105943c632dcdc0c",
   '맞아요. 1은 흰색이므로 모든 칸이 흰색인 그림이에요.','1은 흰색, 0은 검은색이라는 약속을 다시 떠올려 보세요.');
 
 /* ============ 활동 1-5: 성분 읽기 ============ */
@@ -621,7 +667,7 @@ mcBuild($('#mc1'),$('#mc1fb'),['전부 검은색','전부 흰색','검은색과 
   $('#r1chk').onclick=()=>{
     const a=$('#r1m').value,b=$('#r1n').value,c=$('#r1c').value;
     if(a===''||b===''||c===''){setFb($('#r1fb'),false,'세 칸을 모두 적어 주세요.');return;}
-    if(+a===5&&+b===5&&+c===25)setFb($('#r1fb'),true,'정답! 5 × 5 행렬이고 성분(픽셀)은 5 × 5 = 25개입니다.');
+    if(+a===5&&+b===5&&H(c)==="b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569")setFb($('#r1fb'),true,'정답! 성분(픽셀)의 개수는 행의 수 × 열의 수입니다.');
     else setFb($('#r1fb'),false,'행(가로줄)의 수 × 열(세로줄)의 수를 세고, 성분의 개수는 둘을 곱해 구합니다.');
   };
   let ci=0,cj=0;
@@ -715,7 +761,7 @@ function renderBin(){
   $('#thrInfo').textContent='기준값 '+t+' 이상 → 1(흰색): '+w+'칸, 미만 → 0(검은색): '+(g.length-w)+'칸 (전체 '+g.length+'칸)';
 }
 $('#thr').oninput=renderBin;
-mcBuild($('#mc2'),$('#mc2fb'),['픽셀의 위치','밝기의 미세한 차이(명암·입체감)','그림의 가로·세로 크기'],1,
+mcBuild($('#mc2'),$('#mc2fb'),['픽셀의 위치','밝기의 미세한 차이(명암·입체감)','그림의 가로·세로 크기'],"b8ba5dff576cf553fa7154feca9fb36c3ab2061c17b903c75c933d2a3725b721",
   '맞아요. 0과 1 두 값만 쓰면 “밝다/어둡다”만 구분할 수 있어서 중간 밝기의 차이, 즉 명암과 입체감이 사라집니다.',
   '이진행렬 그림도 가로·세로 크기와 각 픽셀의 위치는 그대로입니다. 무엇이 사라졌는지 다시 비교해 보세요.');
 
@@ -748,7 +794,7 @@ chipsBuild($('#lvChips'),LV.map(l=>l+'단계'),i=>{lvIdx=i;renderLv();},0);
   }
   cv.addEventListener('mousemove',show);cv.addEventListener('click',show);
 })();
-mcBuild($('#mc3'),$('#mc3fb'),['검은색','흰색','검은색과 흰색의 중간쯤 되는 회색','투명'],2,
+mcBuild($('#mc3'),$('#mc3fb'),['검은색','흰색','검은색과 흰색의 중간쯤 되는 회색','투명'],"3c60b419b45b55261480460f31d140ffeafbccfd3ee000ecbed374ddd8eb4c12",
   '맞아요. 0이 검은색, 255가 흰색이므로 128은 그 중간쯤의 회색입니다.','0은 검은색, 255는 흰색이라는 약속을 떠올려 보세요. 128은 그 사이에 있습니다.');
 
 /* ============ 2-3 해상도 ============ */
@@ -770,11 +816,36 @@ function renderRes(){
 chipsBuild($('#resChips'),RES.map(n=>n+' × '+n),i=>{resIdx=i;renderRes();},resIdx);
 $('#c1chk').onclick=()=>{
   const v=$('#c1').value;if(v===''){setFb($('#c1fb'),false,'수를 적어 주세요.');return;}
-  if(+v===1000)setFb($('#c1fb'),true,'정답! 40 × 25 = 1000개입니다. (25 × 40 행렬의 성분 수와 같아요.)');
+  if(H(v)==="40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58")setFb($('#c1fb'),true,'정답! 가로 칸 수 × 세로 칸 수로 구했어요. (25 × 40 행렬로 써도 성분 수는 같아요.)');
   else setFb($('#c1fb'),false,'가로 칸 수와 세로 칸 수를 곱해 보세요.');
 };
-mcBuild($('#mc4'),$('#mc4fb'),['2배','4배','8배'],1,
+mcBuild($('#mc4'),$('#mc4fb'),['2배','4배','8배'],"d5a2868f1379562e959c608d97420818bbad9493ce74a84d372ad03780ba6bd3",
   '맞아요. (2 × 가로) × (2 × 세로) = 4 × (가로 × 세로) 이므로 4배가 됩니다.','가로와 세로가 모두 2배가 됩니다. 곱해서 생각해 보세요.');
+
+/* ============ 빈칸 채우기 ============ */
+(function(){
+  const inputs=[...document.querySelectorAll('input.cz')];
+  const stat=$('#czStat');
+  if(!inputs.length){if(stat)stat.hidden=true;return;}
+  function upd(){
+    const n=inputs.filter(x=>x.classList.contains('ok')).length;
+    stat.textContent=n===inputs.length?'빈칸 모두 완성':'빈칸 '+n+' / '+inputs.length;
+    stat.classList.toggle('done',n===inputs.length);
+  }
+  inputs.forEach(inp=>{
+    const hs=inp.dataset.h.split(',');
+    function check(final){
+      const v=inp.value;
+      if(!v.trim()){inp.classList.remove('try');return;}
+      if(hs.indexOf(H(v))>=0){inp.classList.remove('try');inp.classList.add('ok');inp.readOnly=true;upd();}
+      else if(final)inp.classList.add('try');
+    }
+    inp.addEventListener('input',()=>{inp.classList.remove('try');check(false);});
+    inp.addEventListener('blur',()=>check(true));
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check(true);}});
+  });
+  upd();
+})();
 
 function refreshAll(){renderBin();renderLv();renderRes();}
 refreshAll();
