@@ -196,7 +196,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
         <div class="key" id="zoomInfo">그림 위에 마우스를 올려 보세요.<br>(터치 화면에서는 칸을 눌러 보세요.)</div>
         <p>그림을 아주 크게 확대하면 더 쪼갤 수 없는 <b>작은 네모 칸</b>들이 보입니다.
            이 칸 하나하나를 <input class="cz" type="text" data-h="e2ce8ac8acb5437ce8643c683740ee0a6069b0ec23e47165c7cf7263f0a46844" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(pixel, 화소)이라 하고, 그림은 픽셀이 가로·세로로 늘어선 <input class="cz" type="text" data-h="09e834f4b10ac24b1e8f62513c5c0e4d9d9f973abd4c8354a1d878388f2891a7" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">입니다.</p>
-        <div class="bank"><b>낱말 상자</b><span>픽셀</span><span>격자</span><span>성분</span><span>해상도</span></div>
+        <div class="bank"><b>낱말 상자</b><span>픽셀</span><span>256</span><span>격자</span><span>성분</span><span>해상도</span><span>32</span></div>
         <p>이 그림의 픽셀은 모두 몇 개일까요? 가로 16칸 × 세로 16칸 = <input class="cz" type="text" data-h="51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">개</p>
       </div>
     </div>
@@ -210,9 +210,9 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
     <p><button class="btn primary" id="ruleBtn">제출</button> <span class="hint">제출하면 아래 활동이 열립니다.</span></p>
     <div class="key" id="ruleReveal" hidden>
       <b>컴퓨터 화면의 약속</b><br>
+      <div class="bank"><b>낱말 상자</b><span>이진행렬</span><span>수</span><span>회색조</span><span>행렬</span><span>픽셀</span><span>색깔</span></div>
       · 각 픽셀(칸)에 <input class="cz" type="text" data-h="dcd19f5b5caac9771378e393a0d5764a04c612d4573194f1b63cd13faf9fd496" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 하나를 대응시키고, 그 수들을 그림과 같은 모양으로 늘어놓습니다. 이것이 곧 <input class="cz" type="text" data-h="1c893104baac62ddeeadc02f6f63e8f9362294cf26492ccf3e9a5d65049bf30b" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">입니다.<br>
       · 검은색과 흰색 두 가지만 쓰는 그림은 <b>검은색 = 0, 흰색 = 1</b> 로 약속합니다. 이렇게 0과 1만으로 이루어진 행렬을 <input class="cz" type="text" data-h="363b5c078d93bdd0890a574e72b09ead4bf1ecb1f8b8cd3804f916cca02164b1" style="width:6.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이라 합니다.<br>
-      <span class="hint">낱말 상자 — 수 · 행렬 · 이진행렬 · 회색조</span><br>
       <span class="hint">※ 밝기가 클수록 큰 수가 되도록 정한 약속입니다. 활동 2의 회색조(0 = 검정 ~ 255 = 흰색)와 같은 방향입니다.</span>
     </div>
   </div>
@@ -245,6 +245,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 
   <div class="card" id="a13sum">
     <h3><span class="badge">정리</span>그림 = 픽셀의 격자 = 행렬</h3>
+    <div class="bank"><b>낱말 상자</b><span>열</span><span>성분</span><span>m×n</span><span>행</span><span>n×m</span><span>픽셀</span></div>
     <div class="key">
       · 그림의 가로줄 하나는 행렬의 <input class="cz" type="text" data-h="fc48bc81cceacc6d7c33b88d5d10d4c5a090e141aa61cc7f9cc66a47276f7365" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 세로줄 하나는 <input class="cz" type="text" data-h="6f4112362e973dd65e6529161511e93452b838bedb42e4172f33aaca18925fe7" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">에 대응합니다.<br>
       · 그림이 가로 <i>n</i>칸, 세로 <i>m</i>칸이면 그 그림은 <input class="cz" type="text" data-h="53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5,53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5,53ebff4551bbebd98bf4988da2eb17f206314d8a58549c8e4b3ac31067d5b0b5" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 행렬로 나타납니다. (세로 ↔ 행이 먼저)<br>
@@ -328,6 +329,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
         <div class="pillrow" id="lvPills"></div>
       </div>
     </div>
+    <div class="bank"><b>낱말 상자</b><span>255</span><span>256</span><span>검은색</span><span>흰색</span><span>128</span><span>회색</span></div>
     <div class="key">
       <b>회색조 행렬</b> — 성분이 0부터 <input class="cz" type="text" data-h="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">까지의 정수. 0은 <input class="cz" type="text" data-h="efd2ae43a0cf5f1a04ebbdc5636f3181c6219721f98318ac749a20b8c4b04c13" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 255는 <input class="cz" type="text" data-h="a1e63f0c6f7b24bd41a451b928ff771c03519aad4996660a3b106fb0de0a44f3" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이고, 그 사이는 점점 밝아지는 회색입니다.
       (0~255 = <input class="cz" type="text" data-h="51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">단계)
@@ -343,6 +345,7 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
   <div class="card">
     <h3><span class="badge">2-3</span>얼마나 촘촘하게 나눌까 — 해상도</h3>
     <p>같은 사진을 <b>가로 × 세로 몇 칸</b>으로 나눌지가 <input class="cz" type="text" data-h="180a54673a247005d4a1a6d42bac4b64d4ab2ff9ef1adef8db9b24ab1d6ce6cf" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">입니다. 해상도를 바꾸면 행렬의 크기가 어떻게 달라지는지 봅시다. (밝기는 256단계 그대로)</p>
+    <div class="bank"><b>낱말 상자</b><span>해상도</span><span>밝기</span><span>성분</span><span>픽셀의 크기</span></div>
     <div class="chips" id="resChips"></div>
     <div class="row">
       <div class="col" style="flex:0 0 auto"><canvas id="resCv" class="pix"></canvas></div>
@@ -367,12 +370,14 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 <section class="part" id="p3">
   <h2>정리</h2>
   <div class="card">
+    <div class="bank"><b>낱말 상자</b><span>2</span><span>256</span><span>255</span><span>8</span><span>10</span></div>
     <table class="cmp">
       <tr><th></th><th>이진행렬</th><th>회색조 행렬</th></tr>
       <tr><td>성분의 값</td><td>0, 1 (<input class="cz" type="text" data-h="d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">가지)</td><td>0~255 (<input class="cz" type="text" data-h="51e8ea280b44e16934d4d611901f3d3afc41789840acdff81942c2f65009cd52" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">가지)</td></tr>
       <tr><td>나타내는 밝기</td><td>검은색 · 흰색뿐</td><td>검은색 ~ 회색 ~ 흰색</td></tr>
       <tr><td>잘 나타내는 것</td><td>간단한 무늬·글자</td><td>사진의 명암·입체감</td></tr>
     </table>
+    <div class="bank"><b>낱말 상자</b><span>해상도</span><span>밝기 단계</span><span>크기</span><span>색깔</span></div>
     <div class="key" style="margin-top:1rem">
       <b>이미지 = 픽셀의 밝기 값을 성분으로 하는 행렬</b><br>
       · <input class="cz" type="text" data-h="180a54673a247005d4a1a6d42bac4b64d4ab2ff9ef1adef8db9b24ab1d6ce6cf" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">(칸을 얼마나 촘촘히 나눌까)가 높을수록 행렬이 커지고 성분의 개수가 늘어납니다. (가로 × 세로 개)<br>
