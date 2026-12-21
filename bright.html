@@ -104,8 +104,17 @@ footer{color:var(--muted);font-size:.85rem;padding:2rem 0 3rem}
 .bank{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.2rem 0 .8rem;padding:.5rem .7rem;border:1px dashed var(--line);border-radius:10px;font-size:.92rem}
 .bank b{margin-right:.3rem}
 .bank span{background:var(--panel);border-radius:999px;padding:.05rem .65rem;font-family:var(--mono)}
-.czstat{margin-left:auto;white-space:nowrap;align-self:center;font-size:.85rem;color:var(--muted);padding-left:.6rem}
-.czstat.done{color:var(--ok);font-weight:700}
+.czstat{display:none}
+.czfloat{position:fixed;right:14px;bottom:14px;z-index:30;background:var(--card);color:var(--fg);border:2px solid var(--accent);border-radius:16px;padding:.55rem 1rem .6rem;box-shadow:0 6px 20px rgba(16,24,40,.22);min-width:150px;text-align:center;pointer-events:none}
+.czfloat .t{font-size:.8rem;color:var(--muted);font-weight:600}
+.czfloat .n{font-size:1.7rem;font-weight:800;line-height:1.2;font-family:var(--mono)}
+.czfloat .n small{font-size:1rem;font-weight:600;color:var(--muted)}
+.czfloat .bar{height:8px;border-radius:99px;background:var(--panel);margin-top:.3rem;overflow:hidden}
+.czfloat .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.czfloat.done{border-color:var(--ok);background:var(--ok-soft)}
+.czfloat.done .n{color:var(--ok);font-size:1.3rem}
+.czfloat.done .bar i{background:var(--ok)}
+@media (max-width:520px){.czfloat{right:8px;bottom:8px;min-width:120px;padding:.4rem .7rem}.czfloat .n{font-size:1.4rem}}
 .tbar{background:#7a1f5c;color:#fff;padding:.5rem 1rem;text-align:center;font-size:.92rem}
 .tbar a{color:#ffd9f0}
 .tans{margin-left:.5rem;font-size:.85rem;color:var(--ok);font-weight:700}
@@ -631,10 +640,15 @@ function refreshAll(){renderAll();}
   const inputs=[...document.querySelectorAll('input.cz')];
   const stat=$('#czStat');
   if(!inputs.length){if(stat)stat.hidden=true;return;}
+  const fl=document.createElement('div');fl.className='czfloat';fl.setAttribute('aria-live','polite');
+  fl.innerHTML='<div class="t">채운 빈칸</div><div class="n"></div><div class="bar"><i></i></div>';
+  document.body.appendChild(fl);
   function upd(){
-    const n=inputs.filter(x=>x.classList.contains('ok')).length;
-    stat.textContent=n===inputs.length?'빈칸 모두 완성':'빈칸 '+n+' / '+inputs.length;
-    stat.classList.toggle('done',n===inputs.length);
+    const n=inputs.filter(x=>x.classList.contains('ok')).length,N=inputs.length;
+    stat.textContent=n===N?'빈칸 모두 완성':'빈칸 '+n+' / '+N;
+    fl.querySelector('.n').innerHTML=n===N?'🎉 모두 완성!':n+' <small>/ '+N+'</small>';
+    fl.querySelector('.bar i').style.width=(100*n/N)+'%';
+    fl.classList.toggle('done',n===N);
   }
   inputs.forEach(inp=>{
     const hs=inp.dataset.h.split(',');
