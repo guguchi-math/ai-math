@@ -128,6 +128,16 @@ table.pqt{border-collapse:collapse;font-family:var(--mono);font-size:.88rem;marg
 table.pqt th,table.pqt td{border:1px solid var(--line);padding:.25rem .7rem;text-align:center}
 table.pqt th{background:var(--panel)}
 .dot{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;border:1px solid #c8cdd6;vertical-align:-.15em;margin-right:.3rem}
+.venn{position:relative;width:250px;height:230px;border-radius:14px;overflow:hidden;isolation:isolate;border:1px solid #c8cdd6}
+.venn i{position:absolute;width:120px;height:120px;border-radius:50%}
+.venn i:nth-child(1){left:36px;top:14px}.venn i:nth-child(2){left:94px;top:14px}.venn i:nth-child(3){left:65px;top:68px}
+.chips+.row{margin-top:.7rem}
+.board{display:grid;gap:6px;width:min(380px,100%);aspect-ratio:1/1;margin:.6rem 0}
+.tile{border:none;border-radius:8px;cursor:pointer;min-height:0;padding:0;font-size:1.3rem;font-weight:700}
+.stat3{display:flex;gap:.6rem;flex-wrap:wrap;margin:.5rem 0}
+.stat3 div{background:var(--panel);border-radius:10px;padding:.3rem .9rem;min-width:5.5rem}
+.stat3 b{display:block;font-size:1.3rem}
+.tick{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:-.1rem .3rem .2rem}
 </style>
 </head>
 <body>
@@ -150,6 +160,7 @@ table.pqt th{background:var(--panel)}
 </header>
 
 <nav class="steps"><div class="wrap">
+  <a href="#p0">개념 · 화면의 색</a>
   <a href="#p1">활동 1 · RGB 색 만들기</a>
   <a href="#p2">활동 2 · 세 행렬로 나누기</a>
   <a href="#p3">활동 3 · 이미지 합성</a>
@@ -162,6 +173,74 @@ table.pqt th{background:var(--panel)}
 
 <section class="part">
   <div class="key"><b>오늘의 질문</b> — 지금까지 다룬 사진은 모두 흑백(회색조)이어서 행렬이 <b>한 개</b>면 충분했습니다. 그렇다면 <b>색깔이 있는 사진</b>은 행렬이 몇 개 필요할까요? 활동 1과 2에서 답을 찾아봅시다.</div>
+</section>
+
+<!-- ===================== 개념 ===================== -->
+<section class="part" id="p0">
+  <h2>개념 · 화면의 색은 어떻게 만들어질까?</h2>
+  <p class="lead">활동에 들어가기 전에, 컴퓨터 화면이 색을 만드는 방법부터 알아봅시다.</p>
+
+  <div class="card">
+    <h3><span class="badge">개념 1</span>모니터를 아주 크게 확대하면?</h3>
+    <p>스마트폰이나 모니터 화면에 돋보기를 대고 보면, 하나의 픽셀이 <b>빨강·초록·파랑 세 개의 작은 불빛</b>으로 나뉘어 있는 것을 볼 수 있습니다. 이 세 불빛의 밝기를 다르게 해서 모든 색을 만들어요.</p>
+    <p class="hint">아래 그림은 화면을 확대한 모습을 코드로 그린 것입니다. 색을 고르고, 눈으로 본 모습과 확대한 모습을 비교해 보세요.</p>
+    <div class="chips" id="subColor"></div>
+    <div class="chips" id="subZoom"></div>
+    <div class="row">
+      <div class="col" style="flex:0 0 auto"><canvas id="subCv" class="pix"></canvas></div>
+      <div class="col"><div class="key" id="subInfo"></div></div>
+    </div>
+    <details><summary>내가 직접 확대 촬영한 화면 사진 올려 보기 (선택)</summary>
+      <p class="hint">스마트폰 카메라를 화면에 바싹 대고 찍거나, 물방울·돋보기를 화면 위에 올리고 찍으면 세 색 줄무늬가 보입니다. 사진은 이 브라우저 안에서만 보이고 어디로도 전송되지 않습니다.</p>
+      <input type="file" id="subFile" accept="image/*">
+      <p><img id="subPhoto" alt="내가 올린 확대 사진" style="max-width:100%;max-height:320px;display:none;border-radius:10px"></p>
+    </details>
+    <div class="bank"><b>낱말 상자</b><span>빨강</span><span>파랑</span><span>노랑</span><span>세</span><span>두</span><span>부화소</span></div>
+    <div class="key">
+      모니터의 한 픽셀은 빨강, 초록, 파랑 <input class="cz" type="text" data-h="1bcc05bddb3c9e8c0bec53406ea49696013b26f2dca9550a26ff93aea4cc1bba,4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce,3cd6c40aac5fd42ef96dc0b3d55d168c116831304b6e3120e61a076d17bf8b78" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 가지 작은 불빛(<input class="cz" type="text" data-h="17d7b655e429a5e658d1f82901bf9c1e7497c9c914a6d08c2802facefb8264b8,5763c3c52086d77e1c5d5f49c469e69d2db778f5112657001f35597b86e19644,36545f5aa7655e1915c78d411bf4111453afa22e909e074888c61ebf9001272c" style="width:6.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">)으로 이루어져 있고,
+      이 불빛의 밝기를 각각 조절해서 한 픽셀의 색을 만듭니다.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge">개념 2</span>빛의 삼원색과 색의 삼원색</h3>
+    <p>색을 섞는 방법은 두 가지입니다. 화면은 <b>빛</b>을 섞고, 물감이나 인쇄는 <b>색소</b>를 섞어요. 두 방법을 비교해 보세요.</p>
+    <div class="chips" id="vnChips"></div>
+    <div class="row">
+      <div class="col" style="flex:0 0 auto"><div class="venn" id="venn"><i></i><i></i><i></i></div></div>
+      <div class="col" style="min-width:260px">
+        <table class="cmp">
+          <tr><th></th><th>빛 (모니터·스마트폰)</th><th>물감·인쇄</th></tr>
+          <tr><td>삼원색</td><td>빨강(R) · 초록(G) · 파랑(B)</td><td>시안 · 마젠타 · 노랑</td></tr>
+          <tr><td>섞는 방법</td><td>더할수록 밝아짐 (<b>가산 혼합</b>)</td><td>섞을수록 어두워짐 (<b>감산 혼합</b>)</td></tr>
+          <tr><td>모두 섞으면</td><td>하양</td><td>검정에 가까운 색</td></tr>
+          <tr><td>아무것도 없으면</td><td>검정 (불이 꺼짐)</td><td>하양 (종이 색)</td></tr>
+        </table>
+        <div class="key" id="vnInfo"></div>
+      </div>
+    </div>
+    <div class="bank"><b>낱말 상자</b><span>밝아진다</span><span>어두워진다</span><span>빨강</span><span>시안</span><span>가산</span><span>감산</span></div>
+    <div class="key">
+      · 빛의 삼원색은 <input class="cz" type="text" data-h="91515f9862243a0c4e9f5b593515dbb3fedce3f8347814e73795cce98d70b9f7" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 초록, 파랑이고, 빛은 섞을수록 <input class="cz" type="text" data-h="665d136fcbc1234493166b2ba2908aef9e66f0a74162046e4e12f7ebbd8bb406,178e2ad4c539ca070084062a7b5981d6d695ab6d9c08c1257860d232c26daeac,06e52a25b2744f68132c35ca261e96a04be7a495f93ebe895e1c3a4fbb83ec91" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">.<br>
+      · 물감의 삼원색은 <input class="cz" type="text" data-h="e7174cd27a1b025efa3b65a3f69b4bf0c17bf36b21690d25762719cb81d51776" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, 마젠타, 노랑이고, 물감은 섞을수록 <input class="cz" type="text" data-h="99f03874c53337cf6273b309b63617f58a637204ec6619483851ae85ab0e0eb5,2c2869105bc85f2561570466f103052a6ec3a7002fb4ab5742ea0e53751fe5ad,db951b2e22ddba16b9c4d2cba651a9ac3b07fccccb108c2d3d2233c6ce36e8ac" style="width:8.5em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge">개념 3</span>왜 딱 세 가지 빛이면 될까?</h3>
+    <p>빛의 색은 무수히 많은데 왜 세 가지만 있으면 될까요? 이유는 <b>우리 눈</b>에 있습니다.</p>
+    <ul>
+      <li>사람의 눈 망막에는 색을 느끼는 세포(원추세포)가 <b>세 종류</b> 있습니다. 각각 빨강, 초록, 파랑 계열의 빛에 가장 민감하게 반응해요.</li>
+      <li>우리가 느끼는 색은 이 <b>세 세포가 받은 자극의 비율</b>로 정해집니다. 눈은 빛의 색을 하나하나 구별하는 것이 아니라, 세 가지 자극의 크기만 뇌에 전달해요.</li>
+      <li>그래서 세 가지 빛의 밝기를 잘 맞추면, 실제 노랑 빛이 아니어도 <b>빨강 + 초록 빛</b>이 같은 자극을 주어 노랑으로 보입니다. 눈이 속는 것이죠.</li>
+    </ul>
+    <div class="bank"><b>낱말 상자</b><span>세</span><span>두</span><span>비율</span><span>자극</span><span>눈</span><span>모니터</span></div>
+    <div class="key">
+      색을 느끼는 세포가 <input class="cz" type="text" data-h="1bcc05bddb3c9e8c0bec53406ea49696013b26f2dca9550a26ff93aea4cc1bba,4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce,3cd6c40aac5fd42ef96dc0b3d55d168c116831304b6e3120e61a076d17bf8b78" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 종류이므로, 세 가지 빛의 밝기 <input class="cz" type="text" data-h="4f2b88ba7005890c9380b2255f537caa0d093d817800142ab517f623bc612ba8" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">만 맞추면 거의 모든 색을 만들 수 있습니다.
+      그래서 컬러 이미지는 숫자 <b>세 개</b>(<i>r</i>, <i>g</i>, <i>b</i>)로 한 픽셀의 색을 나타냅니다.
+    </div>
+    <div class="note">활동 1에서는 R, G, B 세 숫자를 직접 움직여 색을 만들어 보면서 이 사실을 확인합니다.</div>
+  </div>
 </section>
 
 <!-- ===================== 활동 1 ===================== -->
@@ -188,7 +267,7 @@ table.pqt th{background:var(--panel)}
 
   <div class="card">
     <h3><span class="badge">1-2</span>색 맞추기 도전</h3>
-    <p>목표 색과 똑같은 색을 슬라이더로 만들어 보세요. 목표 색의 이름만 알려 줍니다. 값은 직접 알아내야 해요!</p>
+    <p>목표 색과 똑같은 색을 슬라이더로 만들어 보세요. 이번에는 0~255를 <b>5등분</b>해서, 슬라이더가 <b>0칸 ~ 5칸</b>(값 0, 51, 102, 153, 204, 255)의 여섯 값만 가리킵니다. 목표 색의 이름만 알려 주니, 값은 직접 알아내야 해요!</p>
     <div class="chips" id="tgChips"></div>
     <div class="row">
       <div class="col" style="flex:0 0 auto"><div class="hint">목표 색 — <b id="tgName"></b></div><div class="sw" id="tgSw"></div></div>
@@ -208,6 +287,15 @@ table.pqt th{background:var(--panel)}
       · <i>r</i> = <i>g</i> = <i>b</i>이면 <input class="cz" type="text" data-h="d1b93538300e4bba352da189c4b0c19b5cb6bad0604c580df2a8a57fb4eeb8ba" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">이다. (모두 0이면 검정, 모두 255이면 하양)<br>
       · 한 픽셀이 나타낼 수 있는 색의 가짓수 = 256 × 256 × 256 = <input class="cz" type="text" data-h="9641f70524a01757c47c6b10fe7f1c97c36f877ec9b8f7c73e010416540183da" style="width:10.8em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">가지
     </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="badge">1-3</span>60초 색감 도전 <span class="hint">(선택 · 시간이 남을 때)</span></h3>
+    <p>칸들 중 색이 <b>딱 하나만 다릅니다</b>. 다른 칸을 눌러 다음 단계로 가세요. 단계가 오를수록 칸은 많아지고 색 차이는 작아져요. 틀리면 3초가 줄어듭니다.</p>
+    <div class="stat3"><div>단계<b id="spStage">1</b></div><div>점수<b id="spScore">0</b></div><div>남은 시간<b id="spTime">60.0</b></div></div>
+    <p><button class="btn primary" id="spStart">60초 도전 시작</button></p>
+    <div class="board" id="spBoard"></div>
+    <div class="key" id="spResult" hidden></div>
   </div>
 </section>
 
@@ -460,7 +548,61 @@ function makeMixer(host,onChange){
   });
   return {get:()=>st.slice(),set:v=>{v.forEach((x,k)=>{st[k]=x;sls[k].value=x;nums[k].value=x;});onChange();}};
 }
+/* 5등분 믹서: 0~5칸 → 값 0,51,102,153,204,255 */
+const STEP=51;
+function makeStepMixer(host,onChange){
+  host.innerHTML='';const st=[0,0,0],sls=[],outs=[];
+  [['R','r'],['G','g'],['B','b']].forEach((c,k)=>{
+    const wrap=document.createElement('div');
+    wrap.innerHTML='<div class="sl"><b class="'+c[1]+'">'+c[0]+'</b><input type="range" min="0" max="5" step="1" value="0"><span class="hint" style="font-family:var(--mono)"></span></div>'+
+      '<div class="tick" style="margin-left:2.1rem;max-width:400px"><span>0</span><span>51</span><span>102</span><span>153</span><span>204</span><span>255</span></div>';
+    const s=wrap.querySelector('input'),o=wrap.querySelector('.hint');
+    s.oninput=()=>{st[k]=+s.value;o.textContent=st[k]+'칸 = '+(st[k]*STEP);onChange();};
+    host.appendChild(wrap);sls.push(s);outs.push(o);
+  });
+  return {get:()=>st.map(x=>x*STEP),lv:()=>st.slice(),
+    set:v=>{v.forEach((x,k)=>{st[k]=x;sls[k].value=x;outs[k].textContent=x+'칸 = '+(x*STEP);});onChange();}};
+}
 function trip(c){return '(<span class="cr">'+c[0]+'</span>, <span class="cgn">'+c[1]+'</span>, <span class="cb">'+c[2]+'</span>)';}
+
+/* ============ 개념 1: 부화소 확대 ============ */
+const SUBC=[['하양',[255,255,255]],['빨강',[255,0,0]],['노랑',[255,255,0]],['주황',[255,160,0]],['하늘색',[90,170,255]]];
+const SUBZ=['눈으로 본 모습','돋보기로 본 모습','현미경으로 본 모습'];
+let sc=2,sz=0;
+function drawSub(){
+  const cv=$('#subCv'),c=SUBC[sc][1],cols=4,rows=3,cell=[28,60,96][sz];
+  cv.width=cols*cell;cv.height=rows*cell;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';
+  const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const ox=j*cell,oy=i*cell;
+    if(sz===0){x.fillStyle=css(c);x.fillRect(ox,oy,cell,cell);}
+    else{
+      const g=Math.max(2,Math.round(cell*0.06)),w=(cell-4*g)/3;
+      for(let k=0;k<3;k++){x.fillStyle=css(chTint(c[k],k));x.fillRect(ox+g+k*(w+g),oy+g,w,cell-2*g);}
+    }
+  }
+  $('#subInfo').innerHTML=(sz===0?'눈으로 보면 한 픽셀이 한 가지 색 <b>'+SUBC[sc][0]+'</b>으로 보입니다.':'확대하면 한 픽셀이 세 개의 세로줄(R, G, B 부화소)로 나뉘어 보입니다.')+
+    '<br>이 색의 부화소 밝기: R = <b class="cr">'+c[0]+'</b>, G = <b class="cgn">'+c[1]+'</b>, B = <b class="cb">'+c[2]+'</b> → '+trip(c);
+}
+chipsBuild($('#subColor'),SUBC.map(x=>x[0]),i=>{sc=i;drawSub();},2);
+chipsBuild($('#subZoom'),SUBZ,i=>{sz=i;drawSub();},0);
+drawSub();
+$('#subFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const im=$('#subPhoto');
+  im.onload=()=>URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(f);im.style.display='block';
+};
+
+/* ============ 개념 2: 빛 vs 물감 ============ */
+const VN=[{n:'빛 (화면)',bg:'#000',blend:'screen',cs:['#f00','#0f0','#00f'],
+  info:'빨강 + 초록 = <b>노랑</b>, 빨강 + 파랑 = <b>마젠타</b>, 초록 + 파랑 = <b>시안</b>, 셋 다 = <b>하양</b>. 더할수록 밝아져요.'},
+  {n:'물감 (인쇄)',bg:'#fff',blend:'multiply',cs:['#0ff','#f0f','#ff0'],
+  info:'시안 + 노랑 = <b>초록</b>, 시안 + 마젠타 = <b>파랑</b>, 마젠타 + 노랑 = <b>빨강</b>, 셋 다 = <b>검정에 가까운 색</b>. 섞을수록 어두워져요.'}];
+function drawVn(i){
+  const v=VN[i],h=$('#venn');h.style.background=v.bg;
+  [...h.children].forEach((d,k)=>{d.style.background=v.cs[k];d.style.mixBlendMode=v.blend;});
+  $('#vnInfo').innerHTML=v.info;
+}
+chipsBuild($('#vnChips'),VN.map(x=>x.n),drawVn,0);drawVn(0);
 
 /* ============ 1-1 자유 믹서 ============ */
 const mixA=makeMixer($('#mix1'),()=>{const c=mixA.get();$('#mixSw').style.background=css(c);
@@ -470,9 +612,9 @@ mixA.set([200,80,80]);
 /* ============ 1-2 색 맞추기 ============ */
 const TG=[{n:'노랑',c:[255,255,0]},{n:'시안(청록)',c:[0,255,255]},{n:'마젠타(자주)',c:[255,0,255]},{n:'하양',c:[255,255,255]},{n:'검정',c:[0,0,0]},{n:'랜덤 색',rand:true}];
 let tgI=0,tgC=TG[0].c,tgTry=0;
-const mixB=makeMixer($('#mix2'),()=>{$('#meSw').style.background=css(mixB.get());});
+const mixB=makeStepMixer($('#mix2'),()=>{$('#meSw').style.background=css(mixB.get());});
 function setTarget(i){
-  tgI=i;const t=TG[i];tgC=t.rand?[rnd(256),rnd(256),rnd(256)]:t.c;tgTry=0;
+  tgI=i;const t=TG[i];tgC=t.rand?[rnd(6)*STEP,rnd(6)*STEP,rnd(6)*STEP]:t.c;tgTry=0;
   $('#tgSw').style.background=css(tgC);$('#tgName').textContent=t.n;$('#tgNew').hidden=!t.rand;
   $('#tgTry').textContent='';setFb($('#tgFb'),null,'');
   const ta=$('#tgAns');if(ta)ta.textContent='정답: ('+tgC.join(', ')+')';
@@ -481,20 +623,74 @@ chipsBuild($('#tgChips'),TG.map(t=>t.n),setTarget,0);
 $('#tgNew').onclick=()=>setTarget(tgI);
 mixB.set([0,0,0]);setTarget(0);
 $('#tgChk').onclick=()=>{
-  const me=mixB.get(),t=TG[tgI],tol=t.rand?12:3;tgTry++;
-  const d=me.map((v,k)=>v-tgC[k]);
-  const dist=Math.hypot(d[0],d[1],d[2]),acc=Math.max(0,Math.round(100-100*dist/441.67));
+  const me=mixB.get(),lv=mixB.lv();tgTry++;
+  const want=tgC.map(v=>Math.round(v/STEP));
+  const d=lv.map((v,k)=>v-want[k]);   // 칸 단위 차이
   $('#tgTry').textContent='시도 '+tgTry+'번';
-  if(d.every(x=>Math.abs(x)<=tol)){
-    setFb($('#tgFb'),true,'성공! 정확도 '+acc+'%. 목표 색은 '+trip(tgC)+' 입니다.');
+  if(d.every(x=>x===0)){
+    setFb($('#tgFb'),true,'성공! '+tgTry+'번 만에 맞혔어요. 목표 색은 '+trip(tgC)+' 입니다.');
   }else{
-    const h=[];d.forEach((x,k)=>{if(Math.abs(x)>tol)h.push(NM[k]+'를 '+(x<0?'더 크게':'더 작게'));});
-    setFb($('#tgFb'),false,'정확도 '+acc+'%. 힌트: '+h.join(', ')+' 해 보세요.');
+    const h=d.map((x,k)=>NM[k]+': '+(x===0?'✔ 맞아요':(Math.abs(x)+'칸 '+(x<0?'더 올리세요 ↑':'더 내리세요 ↓'))));
+    const okN=d.filter(x=>x===0).length;
+    setFb($('#tgFb'),false,'3개 중 '+okN+'개가 맞았어요.<br>'+h.join(' &nbsp;·&nbsp; '));
   }
 };
 mcBuild($('#mc1'),$('#mc1fb'),['빨강','회색','노랑','알 수 없다'],"d1b93538300e4bba352da189c4b0c19b5cb6bad0604c580df2a8a57fb4eeb8ba",
   '맞아요. R, G, B가 모두 같으면 색깔 없이 밝기만 남는 회색입니다. 그래서 회색조 이미지는 세 값이 같은 컬러 이미지로도 볼 수 있어요.',
   '슬라이더 세 개를 모두 128로 맞춰 내 색을 확인해 보세요.');
+
+/* ============ 1-3 60초 색감 도전 ============ */
+(function(){
+  const GAME=60000,PEN=3000;
+  const S={on:false,stage:1,score:0,wrong:0,end:0,ans:0,base:null,odd:null,tm:0};
+  const sizeOf=s=>s<=1?2:s<=3?3:s<=6?4:s<=10?5:s<=15?6:s<=21?7:8;
+  const gapOf=s=>Math.max(1.2,24*Math.pow(0.85,s-1));
+  function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l);
+    const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return [f(0),f(8),f(4)].map(v=>Math.round(v*255));}
+  function pair(stage){
+    for(let t=0;t<20;t++){
+      const h=Math.random()*360,s=35+Math.random()*40,l=38+Math.random()*28,d=Math.random()<.5?-1:1,g=gapOf(stage);
+      const b=hsl(h,s,l),o=hsl(h,s,l+d*g);if(b.some((v,i)=>v!==o[i]))return {b:b,o:o};
+    }
+    return {b:[120,120,120],o:[126,126,126]};
+  }
+  function build(){
+    const n=sizeOf(S.stage),p=pair(S.stage);S.base=p.b;S.odd=p.o;S.ans=rnd(n*n);
+    const bd=$('#spBoard');bd.innerHTML='';bd.style.gridTemplateColumns='repeat('+n+',1fr)';bd.style.gridTemplateRows='repeat('+n+',1fr)';
+    for(let i=0;i<n*n;i++){
+      const b=document.createElement('button');b.type='button';b.className='tile';b.setAttribute('aria-label',(Math.floor(i/n)+1)+'행 '+(i%n+1)+'열');
+      b.style.background=css(i===S.ans?S.odd:S.base);b.onclick=()=>pick(i,b);bd.appendChild(b);
+    }
+  }
+  function stats(){$('#spStage').textContent=S.stage;$('#spScore').textContent=S.score;
+    $('#spTime').textContent=(Math.max(0,S.end-performance.now())/1000).toFixed(1);}
+  function pick(i,b){
+    if(!S.on)return;
+    if(i===S.ans){S.score++;S.stage++;build();}
+    else{S.wrong++;S.end-=PEN;b.textContent='✕';b.style.color=txtOn(S.base);}
+    stats();
+  }
+  function tick(){
+    if(!S.on)return;
+    if(S.end-performance.now()<=0){finish();return;}
+    stats();
+  }
+  function finish(){
+    S.on=false;clearInterval(S.tm);$('#spTime').textContent='0.0';
+    document.querySelectorAll('#spBoard .tile').forEach(t=>{t.disabled=true;});
+    const d=S.odd.map((v,k)=>v-S.base[k]);
+    const r=$('#spResult');r.hidden=false;
+    r.innerHTML='<b>결과: '+S.score+'점</b> (틀린 횟수 '+S.wrong+'번)<br>마지막 문제의 두 색을 숫자로 보면 —<br>'+
+      '<span class="dot" style="background:'+css(S.base)+'"></span>기본 색 '+trip(S.base)+' &nbsp; '+
+      '<span class="dot" style="background:'+css(S.odd)+'"></span>다른 색 '+trip(S.odd)+'<br>'+
+      '차이 (Δ<i>r</i>, Δ<i>g</i>, Δ<i>b</i>) = ('+d.join(', ')+') &nbsp;→ 숫자로는 이렇게 작은 차이인데도 눈으로 찾아야 했어요.';
+    $('#spStart').textContent='다시 도전';
+  }
+  $('#spStart').onclick=()=>{
+    Object.assign(S,{on:true,stage:1,score:0,wrong:0});S.end=performance.now()+GAME;
+    $('#spResult').hidden=true;build();stats();clearInterval(S.tm);S.tm=setInterval(tick,100);
+  };
+})();
 
 /* ============ 2-1 세 행렬 ============ */
 const PAL={R:[255,0,0],G:[0,255,0],B:[0,0,255],Y:[255,255,0],W:[255,255,255],K:[0,0,0]};
