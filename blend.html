@@ -286,6 +286,10 @@ body.deck footer{display:none}
 .slide .opts{gap:.3rem}
 .slide canvas.ph{width:min(340px,42vw,calc(29vh*1.333))}
 .slide .key:has(input.cz){line-height:2;margin-top:1.3rem}
+.cols.eq{grid-template-columns:1fr 1fr;gap:1.4rem}
+.slide textarea{min-height:9rem;font-size:1.05rem}
+.slide .tnote{}
+@media (max-width:1000px){.cols.eq{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -877,6 +881,11 @@ setInterval(window.__navUpd,600);
     kids.slice(st,mi).forEach(k=>L.appendChild(k));kids.slice(mi+1).forEach(k=>Rr.appendChild(k));kids[mi].remove();
     g.appendChild(L);g.appendChild(Rr);card.appendChild(g);
   });
+  /* 정리: 표 + 생각 정리 + 예고를 한 화면에 */
+  const p5=main.querySelector('#p5');
+  if(p5){const cards=[...p5.querySelectorAll(':scope>.card')],key=p5.querySelector(':scope>.key');
+    const w=document.createElement('div');const g=document.createElement('div');g.className='cols eq';
+    cards.forEach(c=>g.appendChild(c));w.appendChild(g);if(key){key.style.marginTop='1.3rem';w.appendChild(key);}p5.appendChild(w);}
   /* 본문 */
   [...main.children].forEach(sec=>{
     const h2=sec.querySelector(':scope>h2'),lead=sec.querySelector(':scope>.lead');
@@ -905,11 +914,19 @@ setInterval(window.__navUpd,600);
   body.appendChild(bar);
   const fl=document.querySelector('.czfloat');if(fl){bar.insertBefore(fl,document.getElementById('dNext'));}
   let cur=-1;const $=s=>document.querySelector(s);
+  function fit(i){
+    const sc=scrs[i];if(!sc)return;const w=sc.firstElementChild;if(!w)return;
+    const cs=getComputedStyle(sc);
+    const ah=(sc.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom))*.97;
+    let z=1.8;w.style.zoom=z;
+    while(z>0.7&&w.getBoundingClientRect().height>ah){z=Math.round((z-.05)*100)/100;w.style.zoom=z;}
+  }
+  window.addEventListener('resize',()=>{if(cur>=0)fit(cur);});
   function go(i,back){
     i=Math.max(0,Math.min(slides.length-1,i));if(i===cur)return;
     const dir=back===undefined?i<cur:back;
     slides.forEach(s=>s.classList.remove('on','back'));
-    slides[i].classList.add('on');if(dir)slides[i].classList.add('back');scrs[i].scrollTop=0;cur=i;
+    slides[i].classList.add('on');if(dir)slides[i].classList.add('back');scrs[i].scrollTop=0;cur=i;fit(i);
     bar.querySelector('.trk i').style.width=(100*(i+1)/slides.length)+'%';
     bar.querySelector('.cnt').textContent=(i+1)+' / '+slides.length;
     $('#dPrev').disabled=i===0;$('#dNext').disabled=i===slides.length-1;
