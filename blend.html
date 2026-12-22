@@ -197,7 +197,7 @@ body.deck .tbar{flex:0 0 auto}
 @keyframes flo{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @media (prefers-reduced-motion:reduce){.deco *{animation:none!important}}
 .sl-scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;padding:1.1rem 1.4rem}
-.sl-in{margin:auto;width:100%;max-width:1060px;position:relative}
+.sl-in{margin:auto;width:100%;max-width:min(1560px,97vw);position:relative}
 .slide .kick{display:inline-flex;align-items:center;gap:.45rem;font-size:1.02rem;font-weight:800;letter-spacing:.03em;color:rgb(var(--tc));background:rgba(255,255,255,.85);border:1px solid rgba(var(--tc),.3);padding:.3rem 1rem .3rem .8rem;border-radius:999px;margin:0 0 .7rem}
 .slide .kick .ic{font-size:1.25rem}
 .slide .lead{margin:0 0 .8rem;font-size:1.2rem;color:var(--fg);opacity:.75}
@@ -211,8 +211,8 @@ body.deck .tbar{flex:0 0 auto}
 .slide .opt{font-size:1.1rem;padding:.65rem 1rem}
 .slide .bank{font-size:1.05rem}
 .slide .fb{font-size:1.05rem}
-.slide canvas.ph{width:min(320px,42vw,calc(30vh*1.333))}
-.slide.thq .sl-in,.slide.heroS .sl-in{max-width:1120px}
+.slide canvas.ph{width:min(340px,42vw,calc(32vh*1.333))}
+.slide.thq .sl-in{max-width:min(1400px,97vw)}.slide.heroS .sl-in{max-width:min(1360px,95vw)}
 /* 빈칸 강조 */
 .slide .key:has(input.cz){background:rgba(var(--tc),.09);border-left:6px solid rgb(var(--tc));border-radius:14px;padding:1.2rem 1.3rem 1rem;font-size:1.25rem;line-height:2.1;position:relative;margin-top:1.5rem}
 .slide .key:has(input.cz)::before{content:"✏️ 빈칸을 채워 보세요";position:absolute;top:-.95rem;left:1rem;background:rgb(var(--tc));color:#fff;font-size:.88rem;font-weight:800;padding:.1rem .8rem;border-radius:999px;line-height:1.6}
@@ -270,6 +270,23 @@ body.deck footer{display:none}
 :root[data-theme=dark] .deco .cl,:root[data-theme=dark] .deco .cl::before,:root[data-theme=dark] .deco .cl::after{background:#cfd8ee;opacity:.35}
 @media (max-width:820px){.slide.heroS .sl-in{grid-template-columns:1fr}.heroart{display:none}.qs .ql{grid-template-columns:1fr}.qs h2{font-size:2rem}.slide.heroS .hero h1{font-size:2.2rem}.slide .card{padding:1.2rem}}
 
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:1.8rem;align-items:start;margin-top:.5rem}
+.cols>div>*:first-child{margin-top:0}
+.cols>.cl-r{border-left:2px dashed rgba(var(--tc),.3);padding-left:1.8rem}
+.cols>.cl-r .key:has(input.cz){margin-top:1.4rem}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;align-items:start;margin-top:.5rem}
+.cols3>div+div{border-left:2px dashed rgba(var(--tc),.3);padding-left:1.4rem}
+.cols3>div>*:first-child{margin-top:0}
+.cols3 .sub{border-top:0;padding-top:0;margin-top:0}
+@media (max-width:1000px){.cols,.cols3{grid-template-columns:1fr}.cols>.cl-r,.cols3>div+div{border-left:0;padding-left:0}}
+.slide .lead{display:none}
+.slide .card{font-size:1.1rem;line-height:1.55;padding:1.1rem 1.6rem}
+.slide .card h3{margin-bottom:.5rem}
+.slide .opt{padding:.4rem .9rem;font-size:1.05rem;min-height:0}
+.slide .opts{gap:.3rem}
+.slide canvas.ph{width:min(340px,42vw,calc(29vh*1.333))}
+.slide .key:has(input.cz){line-height:2;margin-top:1.3rem}
+
 </style>
 </head>
 <body>
@@ -316,8 +333,7 @@ body.deck footer{display:none}
     <p>낮 풍경 <i>A</i>와 밤 풍경 <i>B</i>가 있습니다. 두 사진은 모두 120 × 160 행렬 세 개(R, G, B)입니다. 아래 버튼으로 결과를 비교해 보세요.</p>
     <div class="chips" id="cpChips"></div>
     <div class="phs"><figure><canvas id="cp" class="ph"></canvas><figcaption id="cpc"></figcaption></figure></div>
-    <div class="key" id="cpi"></div></div>
-<div class="card"><h3><span class="badge">개념 1 · 빈칸</span></h3>
+    <div class="key" id="cpi"></div><i class="spl"></i>
     <div class="bank"><b>낱말 상자</b><span>255</span><span>0</span><span>하얗게</span><span>어둡게</span><span>평균</span><span>합</span></div>
     <div class="key">
       두 사진을 <i>A</i> + <i>B</i>로 그냥 더하면 값이 <input class="cz" type="text" data-h="9556b82499cc0aaf86aee7f0d253e17c61b7ef73d48a295f37d98f08b04ffa7f" style="width:5.0em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">를 넘는 곳이 많아져서(클리핑) 대부분 <input class="cz" type="text" data-h="5fa0f47fd28fa1e8bf14fe3919f736760d3bf8a2d8f97d5a1327259ff2ebcfef,eafc4a2a5f72e8820d904397edadb62c1b66f96bb214ac8f8ad2373a7d1d19c9,7e8f09eedeba49b9d35441a231793dafad0813948e90071d4afa989206983828" style="width:6.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> 변합니다.
@@ -340,8 +356,7 @@ body.deck footer{display:none}
       <figure><canvas id="blB" class="ph" style="width:150px"></canvas><figcaption>사진 <i>B</i></figcaption></figure>
       <figure><canvas id="blR" class="ph"></canvas><figcaption>합성 이미지 (눌러서 한 점 보기)</figcaption></figure>
     </div>
-    <div class="key eqn" id="blInfo"></div></div>
-<div class="card"><h3><span class="badge">1-1 · 빈칸과 확인</span></h3>
+    <div class="key eqn" id="blInfo"></div><i class="spl"></i>
     <div class="bank"><b>낱말 상자</b><span>(1−α)</span><span>α</span><span>A</span><span>B</span><span>1</span><span>2</span><span>255</span></div>
     <div class="key">
       · 합성 이미지 = <input class="cz" type="text" data-h="e79ea258edd4d21179f845309816f548f93fc83e84622c0898708a1b2e7a0007,e4a6bf90c2d0534a86cdd18b85b8f0be904c0a6e40f41de6a82fd3dc7a53087f,30c61283fa3b6efa494b79b46b2ea23ea1cdbdbdbd678bf11a551312bc748fce,71549a32fdf300946836bf1cfe66d08c7afb7ef1d24f3531197ec212ad84201c" style="width:7.3em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> <i>A</i> + <input class="cz" type="text" data-h="3e32da9648c78feedcc821d56e483c126dcd270e9fe49973c528e3a88912d557,9444422d63f53193ac4a6b6321295aedba0bf8d0c8785ffa256a888bfcf6721b" style="width:3.9em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸"> <i>B</i><br>
@@ -364,8 +379,7 @@ body.deck footer{display:none}
     </div>
     <p><button class="btn primary" id="ngChk">채점</button></p>
     <div class="fb" id="ngFb"></div>
-    </div>
-<div class="card"><h3><span class="badge">1-2 · 확인</span></h3><p class="sub"><b>문제 2</b> — <i>A</i>의 한 성분이 100, <i>B</i>의 같은 자리 성분이 200일 때 α = 0.8로 합성하면?</p>
+    <i class="spl"></i><p class="sub"><b>문제 2</b> — <i>A</i>의 한 성분이 100, <i>B</i>의 같은 자리 성분이 200일 때 α = 0.8로 합성하면?</p>
     <div class="opts" id="mc2"></div><div class="fb" id="mc2fb"></div>
   </div>
 </section>
@@ -385,8 +399,7 @@ body.deck footer{display:none}
     </div>
     <p><button class="btn primary" id="trChk">예상 제출</button> <button class="btn" id="trClr">다시 예상</button></p>
     <div class="fb" id="trFb"></div>
-    <div class="key eqn" id="trInfo">A의 칸을 눌러 보세요.</div></div>
-<div class="card"><h3><span class="badge">2-1 · 빈칸과 확인</span></h3>
+    <div class="key eqn" id="trInfo">A의 칸을 눌러 보세요.</div><i class="spl"></i>
     <div class="bank"><b>낱말 상자</b><span>j</span><span>i</span><span>제자리</span><span>대각선</span><span>행</span><span>열</span></div>
     <div class="key">
       · <i>A</i>의 (<i>i</i>, <i>j</i>) 성분은 전치행렬 <i>A</i><sup>T</sup>의 (<input class="cz" type="text" data-h="189f40034be7a199f1fa9891668ee3ab6049f82d38c68be70f596eab2e1857b7" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">, <input class="cz" type="text" data-h="de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7" style="width:3.2em" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">) 성분이 됩니다.<br>
@@ -399,10 +412,8 @@ body.deck footer{display:none}
   <div class="card">
     <h3><span class="badge">2-2</span>손으로 전치하기</h3>
     <p>전치행렬 <i>A</i><sup>T</sup>의 <b>꼴을 먼저 고르고</b>, 칸을 채워 채점하세요. 꼴(행과 열의 개수)이 어떻게 바뀌는지 주의하세요.</p>
-    <div id="ht1"></div></div>
-<div class="card"><h3><span class="badge">2-2 · 손으로 전치 (2)</span></h3>
-    <div class="sub" id="ht2"></div></div>
-<div class="card"><h3><span class="badge">2-2 · 손으로 전치 (3)</span></h3>
+    <div id="ht1"></div>
+    <div class="sub" id="ht2"></div>
     <div class="sub" id="ht3"></div>
     <div class="bank"><b>낱말 상자</b><span>n</span><span>m</span><span>같다</span><span>다르다</span><span>정사각</span><span>대각선</span></div>
     <div class="key">
@@ -415,8 +426,7 @@ body.deck footer{display:none}
     <p>120 × 160 사진 <i>A</i>를 전치하면 160 × 120이 됩니다. 값은 하나도 바꾸지 않았고 자리만 옮겼어요. 한 번 더 전치하면 어떻게 될까요?</p>
     <div class="chips" id="phChips"></div>
     <div class="phs"><figure><canvas id="ph" class="ph"></canvas><figcaption id="phc"></figcaption></figure></div>
-    <div class="key eqn" id="phi"></div></div>
-<div class="card"><h3><span class="badge">2-3 · 확인과 빈칸</span></h3>
+    <div class="key eqn" id="phi"></div><i class="spl"></i>
     <p><b>문제 4</b> — <i>A</i><sup>T</sup>를 사진으로 보면 어떤 모양일까요?</p>
     <div class="opts" id="mc4"></div><div class="fb" id="mc4fb"></div>
     <div class="bank"><b>낱말 상자</b><span>A</span><span>대각선</span><span>회전</span><span>같다</span><span>반대</span><span>2</span></div>
@@ -434,11 +444,9 @@ body.deck footer{display:none}
   <div class="card">
     <p><b>문제 1.</b> 5 × 3 행렬을 전치하면 몇 행 몇 열이 될까요?</p>
     <div class="opts" id="prA"></div><div class="fb" id="prAfb"></div>
-    </div>
-<div class="card"><p><b>문제 2.</b> 어떤 행렬을 전치했더니 꼴이 그대로였습니다. 반드시 옳은 것은?</p>
+    <i class="spl"></i><p style="margin-top:1rem"><b>문제 2.</b> 어떤 행렬을 전치했더니 꼴이 그대로였습니다. 반드시 옳은 것은?</p>
     <div class="opts" id="prB"></div><div class="fb" id="prBfb"></div>
-    </div>
-<div class="card"><p><b>문제 3.</b> <i>A</i>의 한 성분이 80, <i>B</i>의 같은 자리 성분이 200일 때 α = 0.25로 합성한 값은?</p>
+    <i class="spl"></i><p style="margin-top:1rem"><b>문제 3.</b> <i>A</i>의 한 성분이 80, <i>B</i>의 같은 자리 성분이 200일 때 α = 0.25로 합성한 값은?</p>
     <div class="opts" id="prC"></div><div class="fb" id="prCfb"></div>
   </div>
 </section>
@@ -847,6 +855,28 @@ setInterval(window.__navUpd,600);
   const ha=document.createElement('div');ha.className='heroart';
   ha.innerHTML='<div class="sc a">'+scene('day')+'</div><div class="sc b">'+scene('night')+'</div><div class="sc m"><div style="position:relative">'+scene('day')+'<div style="position:absolute;inset:0;opacity:.55">'+scene('night')+'</div></div></div>';
   hs.querySelector('.sl-in').appendChild(ha);
+  /* 카드 안 좌우 배치 */
+  main.querySelectorAll('.card').forEach(card=>{
+    const kids=[...card.children];
+    if(card.querySelector('#ht1')){
+      const i1=kids.findIndex(k=>k.id==='ht1'),i3=kids.findIndex(k=>k.id==='ht3');
+      const g=document.createElement('div');g.className='cols3';
+      [kids[i1],kids[i1+1],kids[i3]].forEach(k=>{const d=document.createElement('div');d.appendChild(k);g.appendChild(d);});
+      card.insertBefore(g,kids[i3+1]||null);return;
+    }
+    if(card.querySelector('#prA')){
+      const groups=[[]];kids.forEach(k=>{if(k.classList.contains('spl')){k.remove();groups.push([]);}else groups[groups.length-1].push(k);});
+      const g=document.createElement('div');g.className='cols3';
+      groups.forEach(gr=>{const d=document.createElement('div');gr.forEach(k=>d.appendChild(k));g.appendChild(d);});
+      card.appendChild(g);return;
+    }
+    const mi=kids.findIndex(k=>k.classList.contains('spl'));if(mi<0)return;
+    let st=0;while(st<kids.length&&(kids[st].tagName==='H3'||(st>0&&kids[st].tagName==='P'&&st<=1)))st++;
+    const g=document.createElement('div');g.className='cols';
+    const L=document.createElement('div');L.className='cl-l';const Rr=document.createElement('div');Rr.className='cl-r';
+    kids.slice(st,mi).forEach(k=>L.appendChild(k));kids.slice(mi+1).forEach(k=>Rr.appendChild(k));kids[mi].remove();
+    g.appendChild(L);g.appendChild(Rr);card.appendChild(g);
+  });
   /* 본문 */
   [...main.children].forEach(sec=>{
     const h2=sec.querySelector(':scope>h2'),lead=sec.querySelector(':scope>.lead');
